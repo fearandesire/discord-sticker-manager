@@ -162,4 +162,39 @@ export class StickerService {
 			throw new Error(`Failed to delete sticker: ${(error as Error).message}`);
 		}
 	}
+
+	/**
+	 * Creates a new sticker in the specified guild from an existing sticker.
+	 * @param guild - The Discord guild where the sticker will be created.
+	 * @param existingSticker - The existing sticker to copy.
+	 * @param username - The username of the user creating the sticker.
+	 * @returns A Promise that resolves to the created Sticker.
+	 * @throws Error if the sticker creation fails.
+	 */
+	public async createStickerFromExisting(
+		guild: Guild,
+		existingSticker: Sticker,
+		username: string,
+	): Promise<Sticker> {
+		const stickerUrl = existingSticker.url;
+		const response = await fetch(stickerUrl);
+		const imageBuffer = Buffer.from(await response.arrayBuffer());
+
+		if (imageBuffer.length > StickerService.MAX_FILE_SIZE) {
+			throw new Error("Sticker size exceeds our app's maximum limit of 50MB.");
+		}
+
+		const stickerName = this.getStickerName(existingSticker.name);
+		const config = StickerService.getStickerConfig(username);
+
+		const newSticker = await guild.stickers.create({
+			file: imageBuffer,
+			name: stickerName,
+			description: config.description,
+			reason: config.reason,
+			tags: existingSticker.tags || config.tag,
+		});
+
+		return newSticker;
+	}
 }
