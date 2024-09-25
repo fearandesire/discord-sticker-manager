@@ -8,13 +8,6 @@ import { processImage } from '../utils/image-processor';
 	description: 'Add as a sticker',
 })
 export class UserCommand extends Command {
-	private stickerService: StickerService;
-
-	public constructor(context: Command.Context, options: Command.Options) {
-		super(context, options);
-		this.stickerService = new StickerService();
-	}
-
 	public override registerApplicationCommands(registry: Command.Registry) {
 		registry.registerContextMenuCommand(
 			(builder) =>
@@ -60,7 +53,8 @@ export class UserCommand extends Command {
 				return this.replyWithError(interaction, 'Unable to fetch the guild.');
 			}
 
-			const sticker = await this.stickerService.createSticker(
+			const stickerService = new StickerService();
+			const sticker = await stickerService.createSticker(
 				guild,
 				processedBuffer,
 				attachment.name ?? 'unnamed_sticker',
