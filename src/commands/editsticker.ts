@@ -1,5 +1,6 @@
 import { ApplyOptions } from '@sapphire/decorators';
 import { Command } from '@sapphire/framework';
+import { InteractionContextType } from 'discord.js';
 import { StickerService } from '../services/sticker-service';
 
 @ApplyOptions<Command.Options>({
@@ -12,6 +13,7 @@ export class UserCommand extends Command {
 			(builder) =>
 				builder //
 					.setName('editsticker')
+					.setContexts([InteractionContextType.Guild])
 					.setDescription(this.description)
 					.addStringOption((option) =>
 						option

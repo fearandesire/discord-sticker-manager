@@ -1,6 +1,6 @@
 import { ApplyOptions } from '@sapphire/decorators';
 import { Command } from '@sapphire/framework';
-import { ApplicationCommandType } from 'discord.js';
+import { ApplicationCommandType, InteractionContextType } from 'discord.js';
 import { StickerService } from '../services/sticker-service';
 import { processImage } from '../utils/image-processor';
 
@@ -14,7 +14,9 @@ export class AddStickerCommand extends Command {
 			(builder) =>
 				builder //
 					.setName('Add as a sticker')
+					.setContexts([InteractionContextType.Guild])
 					.setType(ApplicationCommandType.Message),
+
 			{
 				idHints: ['1288306794082471936'],
 			},
