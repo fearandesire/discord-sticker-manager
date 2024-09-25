@@ -1,5 +1,5 @@
 # Ignore a blackhole and the folder for development
-node_modules/
+node_modules/**/*
 .vs/
 .idea/
 *.iml
