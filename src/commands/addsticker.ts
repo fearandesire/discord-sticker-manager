@@ -1,11 +1,11 @@
-import { ApplyOptions } from "@sapphire/decorators";
-import { Command } from "@sapphire/framework";
-import { ApplicationCommandType } from "discord.js";
-import { processImage } from "../utils/image-processor";
-import { StickerService } from "../services/sticker-service";
+import { ApplyOptions } from '@sapphire/decorators';
+import { Command } from '@sapphire/framework';
+import { ApplicationCommandType } from 'discord.js';
+import { StickerService } from '../services/sticker-service';
+import { processImage } from '../utils/image-processor';
 
 @ApplyOptions<Command.Options>({
-	description: "Add as a sticker",
+	description: 'Add as a sticker',
 })
 export class UserCommand extends Command {
 	private stickerService: StickerService;
@@ -19,10 +19,10 @@ export class UserCommand extends Command {
 		registry.registerContextMenuCommand(
 			(builder) =>
 				builder //
-					.setName("Add as a sticker")
+					.setName('Add as a sticker')
 					.setType(ApplicationCommandType.Message),
 			{
-				idHints: ["1288306794082471936"],
+				idHints: ['1288306794082471936'],
 			},
 		);
 	}
@@ -35,7 +35,7 @@ export class UserCommand extends Command {
 		);
 
 		if (!message) {
-			return this.replyWithError(interaction, "Unable to fetch the message.");
+			return this.replyWithError(interaction, 'Unable to fetch the message.');
 		}
 
 		const attachment = message.attachments.first();
@@ -43,7 +43,7 @@ export class UserCommand extends Command {
 		if (!attachment) {
 			return this.replyWithError(
 				interaction,
-				"No attachment found in the message.",
+				'No attachment found in the message.',
 			);
 		}
 
@@ -52,43 +52,32 @@ export class UserCommand extends Command {
 			const attachmentBuffer = await response.arrayBuffer();
 			const processedBuffer = await processImage(
 				attachmentBuffer,
-				attachment.contentType ?? "",
+				attachment.contentType ?? '',
 			);
-
-			console.log(
-				"Processed image details:",
-				{
-					name: attachment.name,
-					size: processedBuffer.length,
-					contentType: "image/png",
-				},
-				{ attachment },
-			);
-
 			const guild = interaction.guild;
 
 			if (!guild) {
-				return this.replyWithError(interaction, "Unable to fetch the guild.");
+				return this.replyWithError(interaction, 'Unable to fetch the guild.');
 			}
 
-			await this.stickerService.createSticker(
+			const sticker = await this.stickerService.createSticker(
 				guild,
 				processedBuffer,
-				attachment.name ?? "unnamed_sticker",
+				attachment.name ?? 'unnamed_sticker',
 				interaction.user.username,
 			);
 
 			return interaction.reply({
-				content: "Sticker Created!",
+				content: `Sticker created!\n**Name:** \`${sticker.name}\``,
 				ephemeral: true,
 			});
 		} catch (error) {
-			console.error("Error processing the attachment:", error);
+			console.error('Error processing the attachment:', error);
 			return this.replyWithError(
 				interaction,
 				error instanceof Error
 					? error.message
-					: "An error occurred while processing the attachment.",
+					: 'An error occurred while processing the attachment.',
 			);
 		}
 	}

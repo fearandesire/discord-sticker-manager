@@ -1,7 +1,15 @@
 import { ApplyOptions } from '@sapphire/decorators';
 import { Listener } from '@sapphire/framework';
 import type { StoreRegistryValue } from '@sapphire/pieces';
-import { blue, gray, green, magenta, magentaBright, white, yellow } from 'colorette';
+import {
+	blue,
+	gray,
+	green,
+	magenta,
+	magentaBright,
+	white,
+	yellow,
+} from 'colorette';
 
 const dev = process.env.NODE_ENV !== 'production';
 
@@ -32,7 +40,7 @@ export class UserEvent extends Listener {
 ${line01} ${pad}${blc('1.0.0')}
 ${line02} ${pad}[${success}] Gateway
 ${line03}${dev ? ` ${pad}${blc('<')}${llc('/')}${blc('>')} ${llc('DEVELOPMENT MODE')}` : ''}
-		`.trim()
+		`.trim(),
 		);
 	}
 
@@ -46,6 +54,8 @@ ${line03}${dev ? ` ${pad}${blc('<')}${llc('/')}${blc('>')} ${llc('DEVELOPMENT MO
 	}
 
 	private styleStore(store: StoreRegistryValue, last: boolean) {
-		return gray(`${last ? '└─' : '├─'} Loaded ${this.style(store.size.toString().padEnd(3, ' '))} ${store.name}.`);
+		return gray(
+			`${last ? '└─' : '├─'} Loaded ${this.style(store.size.toString().padEnd(3, ' '))} ${store.name}.`,
+		);
 	}
 }
