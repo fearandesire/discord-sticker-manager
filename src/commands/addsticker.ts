@@ -1,7 +1,8 @@
 import { ApplyOptions } from "@sapphire/decorators";
 import { Command } from "@sapphire/framework";
 import { ApplicationCommandType } from "discord.js";
-import sharp from "sharp";
+import { processImage } from "../utils/image-processor";
+import { createSticker } from "../services/sticker-service";
 
 @ApplyOptions<Command.Options>({
 	description: "Add as a sticker",
@@ -27,36 +28,20 @@ export class UserCommand extends Command {
 		);
 
 		if (!message) {
-			return interaction.reply({
-				content: "Unable to fetch the message.",
-				ephemeral: true,
-			});
+			return this.replyWithError(interaction, "Unable to fetch the message.");
 		}
 
 		const attachment = message.attachments.first();
 
 		if (!attachment) {
-			return interaction.reply({
-				content: "No attachment found in the message.",
-				ephemeral: true,
-			});
+			return this.replyWithError(interaction, "No attachment found in the message.");
 		}
 
 		try {
 			const response = await fetch(attachment.url);
 			const attachmentBuffer = await response.arrayBuffer();
 
-			// Process the image with sharp
-			let processedBuffer: Buffer;
-
-			// Convert to PNG if not already
-			if (attachment.contentType !== "image/png") {
-				processedBuffer = await sharp(Buffer.from(attachmentBuffer))
-					.png()
-					.toBuffer();
-			} else {
-				processedBuffer = Buffer.from(attachmentBuffer);
-			}
+			const processedBuffer = await processImage(attachmentBuffer, attachment.contentType ?? "");
 
 			console.log("Processed image details:", {
 				name: attachment.name,
@@ -65,23 +50,13 @@ export class UserCommand extends Command {
 				raw: attachment,
 			});
 
-			// Create a sticker in the guild with the processed image
 			const guild = interaction.guild;
 
 			if (!guild) {
-				return interaction.reply({
-					content: "Unable to fetch the guild.",
-					ephemeral: true,
-				});
+				return this.replyWithError(interaction, "Unable to fetch the guild.");
 			}
 
-			await guild.stickers.create({
-				file: processedBuffer,
-				name: "spongesticker",
-				description: "Added by StickerManager",
-				reason: `Added by StickerManager via user ${interaction.user.username}`,
-				tags: "",
-			});
+			await createSticker(guild, processedBuffer, interaction.user.username);
 
 			return interaction.reply({
 				content: "Sticker Created!",
@@ -89,10 +64,14 @@ export class UserCommand extends Command {
 			});
 		} catch (error) {
 			console.error("Error processing the attachment:", error);
-			return interaction.reply({
-				content: "An error occurred while processing the attachment.",
-				ephemeral: true,
-			});
+			return this.replyWithError(interaction, "An error occurred while processing the attachment.");
 		}
+	}
+
+	private replyWithError(interaction: Command.ContextMenuCommandInteraction, message: string) {
+		return interaction.reply({
+			content: message,
+			ephemeral: true,
+		});
 	}
 }
