@@ -16,7 +16,6 @@ export class AddStickerCommand extends Command {
 					.setName('Add as a sticker')
 					.setContexts([InteractionContextType.Guild])
 					.setType(ApplicationCommandType.Message),
-
 			{
 				idHints: ['1288306794082471936'],
 			},

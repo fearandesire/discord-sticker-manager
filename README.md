@@ -30,3 +30,9 @@ We are using the attachment's name as the sticker name, unless it's longer than 
 In that event, we generate a random name.
 Users are able to change the name and tags of a sticker with editsticker
 
+
+## Premium Features Planning
+- Hard-Limit amount of stickers to be added via the app
+- 'Steal' stickers (right click context menu works on other stickers)
+- Edit & Delete Stickers ? Maybe set a hard per-month limit
+- User Installable app - send stickers to a specified server, use in DMs, etc.

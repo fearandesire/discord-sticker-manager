@@ -1,11 +1,42 @@
 import { randomUUID } from 'node:crypto';
 import type { Guild, Sticker } from 'discord.js';
 
+/**
+ * @summary Service class for managing Discord stickers.
+ * @description This class provides CRUD methods for managing stickers in a guild.
+ * There's also a default configuration that's applied from the static fields.
+ */
 export class StickerService {
+	/**
+	 * The maximum length for a sticker name.
+	 * @private
+	 * @static
+	 * @readonly
+	 */
 	private static readonly MAX_NAME_LENGTH = 30; // Discord's limit for a sticker name
+
+	/**
+	 * The maximum file size we will allow for a sticker image.
+	 * @private
+	 * @static
+	 * @readonly
+	 */
 	private static readonly MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB in bytes
+
+	/**
+	 * @summary The default 'tag' for a sticker.
+	 * @description This is the emoji that will be used to tag the sticker.
+	 * @private
+	 * @static
+	 * @readonly
+	 */
 	private static readonly DEFAULT_TAG = '👨‍🦲';
 
+	/**
+	 * Gets the configuration for a new sticker.
+	 * @param username - The username of the user adding the sticker.
+	 * @returns The sticker configuration object.
+	 */
 	private static getStickerConfig(username: string) {
 		return {
 			description: `Added by StickerManager via user ${username}`,
@@ -14,6 +45,15 @@ export class StickerService {
 		};
 	}
 
+	/**
+	 * Creates a new sticker in the specified guild.
+	 * @param guild - The Discord guild where the sticker will be created.
+	 * @param imageBuffer - The image buffer of the sticker.
+	 * @param attachmentName - The name of the attachment.
+	 * @param username - The username of the user creating the sticker.
+	 * @returns A Promise that resolves to the created Sticker.
+	 * @throws Error if the image size exceeds the maximum limit.
+	 */
 	public async createSticker(
 		guild: Guild,
 		imageBuffer: Buffer,
@@ -38,6 +78,11 @@ export class StickerService {
 		return sticker;
 	}
 
+	/**
+	 * Generates a valid sticker name based on the attachment name.
+	 * @param attachmentName - The original attachment name.
+	 * @returns A valid sticker name.
+	 */
 	private getStickerName(attachmentName: string): string {
 		if (attachmentName.length <= StickerService.MAX_NAME_LENGTH) {
 			return attachmentName;
@@ -45,6 +90,15 @@ export class StickerService {
 		return `sticker_${randomUUID().slice(0, 8)}`;
 	}
 
+	/**
+	 * Edits an existing sticker in the specified guild.
+	 * @param guild - The Discord guild where the sticker exists.
+	 * @param currentName - The current name of the sticker to edit.
+	 * @param newName - The new name for the sticker (optional).
+	 * @param newDescription - The new description for the sticker (optional).
+	 * @param tag - The new tag for the sticker (optional).
+	 * @throws Error if the sticker is not found or if the edit fails.
+	 */
 	public async editSticker(
 		guild: Guild,
 		currentName: string,
@@ -87,6 +141,12 @@ export class StickerService {
 		}
 	}
 
+	/**
+	 * Deletes a sticker from the specified guild.
+	 * @param guild - The Discord guild where the sticker exists.
+	 * @param stickerName - The name of the sticker to delete.
+	 * @throws Error if the sticker is not found or if the deletion fails.
+	 */
 	public async deleteSticker(guild: Guild, stickerName: string): Promise<void> {
 		const sticker = guild.stickers.cache.find(
 			(s) => s.name.toLowerCase() === stickerName.toLowerCase(),
