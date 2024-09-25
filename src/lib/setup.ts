@@ -6,18 +6,16 @@ import {
 	RegisterBehavior,
 } from '@sapphire/framework';
 import '@sapphire/plugin-logger/register';
-import { join } from 'node:path';
-import { setup } from '@skyra/env-utilities';
 import * as colorette from 'colorette';
-import { srcDir } from './constants';
+import { env } from './env.setup';
 
 // Set default behavior to bulk overwrite
 ApplicationCommandRegistries.setDefaultBehaviorWhenNotIdentical(
 	RegisterBehavior.BulkOverwrite,
 );
 
-// Read env var
-setup({ path: join(srcDir, '.env') });
+// Export the parsed environment variables
+export { env };
 
 // Enable colorette
 colorette.createColors({ useColor: true });

@@ -4,6 +4,7 @@ import { StickerService } from '../services/sticker-service';
 
 @ApplyOptions<Command.Options>({
 	description: 'Edit an existing sticker',
+	preconditions: ['CanManageStickers'],
 })
 export class UserCommand extends Command {
 	public override registerApplicationCommands(registry: Command.Registry) {

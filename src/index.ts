@@ -1,10 +1,10 @@
-import './lib/setup';
-
 import { LogLevel, SapphireClient } from '@sapphire/framework';
 import { GatewayIntentBits } from 'discord.js';
+import { env } from './lib/setup';
 
 const client = new SapphireClient({
 	defaultPrefix: '!',
+	regexPrefix: /^(hey +)?bot[,! ]/i,
 	caseInsensitiveCommands: true,
 	logger: {
 		level: LogLevel.Debug,
@@ -21,13 +21,13 @@ const client = new SapphireClient({
 const main = async () => {
 	try {
 		client.logger.info('Logging in');
-		await client.login();
+		await client.login(env.DISCORD_TOKEN);
 		client.logger.info('logged in');
 	} catch (error) {
 		client.logger.fatal(error);
-		await client.destroy();
+		client.destroy();
 		process.exit(1);
 	}
 };
 
-void main();
+main();

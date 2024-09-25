@@ -4,21 +4,26 @@ import { InteractionContextType } from 'discord.js';
 import { StickerService } from '../services/sticker-service';
 
 @ApplyOptions<Command.Options>({
-	description: 'Delete a sticker from the server',
+	description: 'Delete a sticker',
+	preconditions: ['CanManageStickers'],
 })
 export class DeleteStickerCommand extends Command {
 	public override registerApplicationCommands(registry: Command.Registry) {
-		registry.registerChatInputCommand((builder) =>
-			builder //
-				.setName(this.name)
-				.setDescription(this.description)
-				.setContexts([InteractionContextType.Guild])
-				.addStringOption((option) =>
-					option //
-						.setName('name')
-						.setDescription('The name of the sticker to delete')
-						.setRequired(true),
-				),
+		registry.registerChatInputCommand(
+			(builder) =>
+				builder //
+					.setName(this.name)
+					.setDescription(this.description)
+					.setContexts([InteractionContextType.Guild])
+					.addStringOption((option) =>
+						option //
+							.setName('name')
+							.setDescription('The name of the sticker to delete')
+							.setRequired(true),
+					),
+			{
+				idHints: ['1288360428421779457'],
+			},
 		);
 	}
 

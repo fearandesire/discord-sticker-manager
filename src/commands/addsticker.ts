@@ -5,9 +5,10 @@ import { StickerService } from '../services/sticker-service';
 import { processImage } from '../utils/image-processor';
 
 @ApplyOptions<Command.Options>({
-	description: 'Add as a sticker',
+	description: 'Add a new sticker',
+	preconditions: ['CanManageStickers'],
 })
-export class UserCommand extends Command {
+export class AddStickerCommand extends Command {
 	public override registerApplicationCommands(registry: Command.Registry) {
 		registry.registerContextMenuCommand(
 			(builder) =>
@@ -57,7 +58,7 @@ export class UserCommand extends Command {
 			const sticker = await stickerService.createSticker(
 				guild,
 				processedBuffer,
-				attachment.name ?? 'unnamed_sticker',
+				attachment.name,
 				interaction.user.username,
 			);
 
