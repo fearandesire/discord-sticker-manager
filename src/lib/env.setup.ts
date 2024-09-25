@@ -1,10 +1,8 @@
-import { join } from 'node:path';
 import * as dotenv from 'dotenv';
 import { z } from 'zod';
-import { srcDir } from './constants';
 
 // Load environment variables
-dotenv.config({ path: join(srcDir, '.env') });
+dotenv.config();
 
 // Define and parse environment variables schema
 const envSchema = z.object({
@@ -13,6 +11,9 @@ const envSchema = z.object({
 	NODE_ENV: z
 		.enum(['development', 'production', 'test'])
 		.default('development'),
+	DATABASE_URL: z.string().min(1),
+	DIRECT_URL: z.string().min(1),
+	APP_NAME: z.string().min(1),
 });
 
 // Parse and export environment variables
