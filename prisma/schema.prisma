@@ -24,6 +24,10 @@ generator docs {
   includeRelationFields = false
 }
 
+// ==========================================
+// ENUMS
+// ==========================================
+
 enum CommandName {
   CREATE_STICKER
   EDIT_STICKER
@@ -31,6 +35,18 @@ enum CommandName {
   PING
   HELP
 }
+
+enum GlobalMetadataKeys {
+  GMETA_CREATE_STICKER_MSG // Message sent when a sticker is created
+  GMETA_EDIT_STICKER_MSG // Message sent when a sticker is edited
+  GMETA_DELETE_STICKER_MSG // Message sent when a sticker is deleted
+  GMETA_GLOBAL_MSG // May be used across several features
+}
+
+
+// ==========================================
+// MODELS
+// ==========================================
 
 // Track command usage metrics
 model CommandMetrics {
@@ -44,7 +60,7 @@ model CommandMetrics {
   @@index([executedAt])
 }
 
-// Track daily active users
+// Track daily active users - Updated via Scheduled Task
 model DailyActiveUsers {
   id String @id @default(uuid())
   date DateTime
@@ -53,7 +69,7 @@ model DailyActiveUsers {
   @@unique([date, guildId])
 }
 
-// Track monthly active users
+// Track monthly active users - Updated via Scheduled Task
 model MonthlyActiveUsers {
   id String @id @default(uuid())
   yearMonth String
@@ -84,6 +100,22 @@ model Guild {
   stickerMetrics StickerMetrics[]
   stickerCreations StickerCreation[]
   commandMetrics CommandMetrics[]
+  config        GuildConfig?
+}
+
+// New GuildConfig model
+model GuildConfig {
+  id            String  @id @default(uuid())
+  guildId       String  @unique
+  logsChannelId String?
+  guild         Guild   @relation(fields: [guildId], references: [guildId])
+}
+
+// App Specific Information, Configuration
+model GlobalMetadata {
+  id    String @id @default(uuid())
+  key   GlobalMetadataKeys @unique
+  value String
 }
 
 // Track Sticker Usage for Guilds information
