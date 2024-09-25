@@ -86,4 +86,20 @@ export class StickerService {
 			throw new Error(`Failed to edit sticker: ${(error as Error).message}`);
 		}
 	}
+
+	public async deleteSticker(guild: Guild, stickerName: string): Promise<void> {
+		const sticker = guild.stickers.cache.find(
+			(s) => s.name.toLowerCase() === stickerName.toLowerCase(),
+		);
+
+		if (!sticker) {
+			throw new Error(`Sticker "${stickerName}" not found.`);
+		}
+
+		try {
+			await sticker.delete('Deleted by StickerManager');
+		} catch (error) {
+			throw new Error(`Failed to delete sticker: ${(error as Error).message}`);
+		}
+	}
 }

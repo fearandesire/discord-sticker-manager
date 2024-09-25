@@ -26,6 +26,7 @@ This will be a extremely simple Discord App that will allow users to save images
 
 ## Development
 
-In link with considerations:
 We are using the attachment's name as the sticker name, unless it's longer than the max allowed length for a sticker name.
 In that event, we generate a random name.
+Users are able to change the name and tags of a sticker with editsticker
+
