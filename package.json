@@ -24,6 +24,7 @@
 		"@types/node": "^20.16.7",
 		"@types/pngjs": "^6.0.5",
 		"@types/ws": "^8.5.12",
+		"lefthook": "^1.7.16",
 		"prettier": "^3.3.3",
 		"tsc-watch": "^6.2.0",
 		"typescript": "~5.4.5"

@@ -1,6 +1,6 @@
 import { ApplyOptions } from '@sapphire/decorators';
 import { Command } from '@sapphire/framework';
-import { ApplicationCommandOptionType } from 'discord.js';
+import { InteractionContextType } from 'discord.js';
 import { StickerService } from '../services/sticker-service';
 
 @ApplyOptions<Command.Options>({
@@ -12,6 +12,7 @@ export class DeleteStickerCommand extends Command {
 			builder //
 				.setName(this.name)
 				.setDescription(this.description)
+				.setContexts([InteractionContextType.Guild])
 				.addStringOption((option) =>
 					option //
 						.setName('name')
