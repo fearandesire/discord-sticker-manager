@@ -1,6 +1,7 @@
 import { ApplyOptions } from "@sapphire/decorators";
 import { Command } from "@sapphire/framework";
 import { ApplicationCommandType } from "discord.js";
+import sharp from "sharp";
 
 @ApplyOptions<Command.Options>({
 	description: "Add as a sticker",
@@ -43,17 +44,28 @@ export class UserCommand extends Command {
 
 		try {
 			const response = await fetch(attachment.url);
-			const buffer = await response.arrayBuffer();
+			const attachmentBuffer = await response.arrayBuffer();
 
-			console.log("Attachment details:", {
+			// Process the image with sharp
+			let processedBuffer: Buffer;
+
+			// Convert to PNG if not already
+			if (attachment.contentType !== "image/png") {
+				processedBuffer = await sharp(Buffer.from(attachmentBuffer))
+					.png()
+					.toBuffer();
+			} else {
+				processedBuffer = Buffer.from(attachmentBuffer);
+			}
+
+			console.log("Processed image details:", {
 				name: attachment.name,
-				size: attachment.size,
-				contentType: attachment.contentType,
-				bufferLength: buffer.byteLength,
+				size: processedBuffer.length,
+				contentType: "image/png",
 				raw: attachment,
 			});
 
-			// Create a sticker in the guild with the attachment
+			// Create a sticker in the guild with the processed image
 			const guild = interaction.guild;
 
 			if (!guild) {
@@ -64,11 +76,11 @@ export class UserCommand extends Command {
 			}
 
 			await guild.stickers.create({
-				file: attachment.url,
+				file: processedBuffer,
 				name: "spongesticker",
 				description: "Added by StickerManager",
 				reason: `Added by StickerManager via user ${interaction.user.username}`,
-				tags: "spongey",
+				tags: "",
 			});
 
 			return interaction.reply({
@@ -76,7 +88,7 @@ export class UserCommand extends Command {
 				ephemeral: true,
 			});
 		} catch (error) {
-			console.error("Error fetching attachment:", error);
+			console.error("Error processing the attachment:", error);
 			return interaction.reply({
 				content: "An error occurred while processing the attachment.",
 				ephemeral: true,
