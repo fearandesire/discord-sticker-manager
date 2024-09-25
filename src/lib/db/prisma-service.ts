@@ -5,6 +5,7 @@ import type {
 	GuildConfig,
 	Prisma,
 } from '@prisma/client';
+import { Logger } from '@/lib/logger';
 
 /**
  * PrismaService class for handling database operations using Prisma ORM.
@@ -12,11 +13,25 @@ import type {
 class PrismaService {
 	/**
 	 * Creates a new guild in the database.
+	 * Default setup will create a GuildConfig entry as well
 	 * @param {Prisma.GuildCreateInput} data - The data for creating a new guild.
 	 * @returns {Promise<Guild>} The created guild.
 	 */
 	async createGuild(data: Prisma.GuildCreateInput): Promise<Guild> {
-		return prisma.guild.create({ data });
+		try {
+			return await prisma.$transaction(async (tx) => {
+				const guild = await tx.guild.create({ data });
+				await tx.guildConfig.create({
+					data: {
+						guild: { connect: { id: guild.id } },
+					},
+				});
+				return guild;
+			});
+		} catch (error) {
+			Logger.error(`Failed to create guild: ${error}`);
+			throw error;
+		}
 	}
 
 	/**

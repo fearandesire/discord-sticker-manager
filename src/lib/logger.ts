@@ -1,6 +1,6 @@
 import ansis from 'ansis';
 
-type LogLevel = 'info' | 'error' | 'warn';
+type LogLevel = 'info' | 'error' | 'warn' | 'debug';
 
 // Define a type for the allowed message types
 type Loggable = string | number | boolean | object | unknown[];
@@ -56,6 +56,10 @@ class InternalLogger {
 	// Warning level log using Loggable
 	public warn(...messages: Loggable[]): void {
 		this.log('warn', ...messages);
+	}
+
+	public debug(...messages: Loggable[]): void {
+		this.log('debug', ...messages);
 	}
 }
 
