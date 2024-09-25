@@ -1,6 +1,8 @@
+import { prismaService } from '@/lib/db/prisma-service';
+import { CommandName } from '@/types/db-interface';
+import type { Prisma } from '@prisma/client';
 import { ApplyOptions } from '@sapphire/decorators';
 import { Command, container } from '@sapphire/framework';
-import { Stopwatch } from '@sapphire/stopwatch';
 import {
 	ApplicationCommandType,
 	type Attachment,
@@ -10,7 +12,6 @@ import {
 } from 'discord.js';
 import { StickerService } from '../services/sticker-service';
 import { processImage } from '../utils/image-processor';
-
 /**
  * Command to add a new sticker to the guild.
  * @extends {Command}
@@ -20,6 +21,7 @@ import { processImage } from '../utils/image-processor';
 	preconditions: ['CanManageStickers'],
 })
 export class AddStickerCommand extends Command {
+	private readonly commandName = CommandName.CREATE_STICKER;
 	/**
 	 * Registers the application command for adding a sticker.
 	 * @param {Command.Registry} registry - The command registry.
@@ -88,7 +90,6 @@ export class AddStickerCommand extends Command {
 		interaction: Command.ContextMenuCommandInteraction,
 		sticker: Sticker,
 	) {
-		const stopwatch = new Stopwatch();
 		try {
 			const guild = interaction.guild;
 			if (!guild) {
@@ -102,24 +103,21 @@ export class AddStickerCommand extends Command {
 				interaction.user.username,
 			);
 
-			const elapsed = stopwatch.stop().toString();
-			container.logger.debug(`Sticker extraction completed in ${elapsed}`);
+			container.logger.debug('Sticker extraction completed');
+
+			await this.createCommandMetric(interaction);
 
 			return interaction.reply({
 				content: `Sticker added to the server!\n**Name:** \`${newSticker.name}\``,
 				ephemeral: true,
 			});
 		} catch (error) {
-			const elapsed = stopwatch.stop().toString();
-			container.logger.debug(
-				`Error adding existing sticker (${elapsed}):`,
-				error,
-			);
+			container.logger.debug('Error adding existing sticker:', error);
 			return this.replyWithError(
 				interaction,
 				error instanceof Error
-					? `${error.message} (Processing time: ${elapsed})`
-					: `An error occurred while adding the sticker. (Processing time: ${elapsed})`,
+					? error.message
+					: 'An error occurred while adding the sticker.',
 			);
 		}
 	}
@@ -134,7 +132,6 @@ export class AddStickerCommand extends Command {
 		interaction: Command.ContextMenuCommandInteraction,
 		attachment: Attachment,
 	) {
-		const stopwatch = new Stopwatch();
 		try {
 			const response = await fetch(attachment.url);
 			const attachmentBuffer = await response.arrayBuffer();
@@ -156,26 +153,21 @@ export class AddStickerCommand extends Command {
 				interaction.user.username,
 			);
 
-			const elapsed = stopwatch.stop().toString();
-			container.logger.debug(
-				`Attachment sticker creation completed in ${elapsed}`,
-			);
+			container.logger.debug('Attachment sticker creation completed');
+
+			await this.createCommandMetric(interaction);
 
 			return interaction.reply({
 				content: `Sticker created!\n**Name:** \`${sticker.name}\``,
 				ephemeral: true,
 			});
 		} catch (error) {
-			const elapsed = stopwatch.stop().toString();
-			container.logger.debug(
-				`Error processing the attachment (${elapsed}):`,
-				error,
-			);
+			container.logger.debug('Error processing the attachment:', error);
 			return this.replyWithError(
 				interaction,
 				error instanceof Error
-					? `${error.message} (Processing time: ${elapsed})`
-					: `An error occurred while processing the attachment. (Processing time: ${elapsed})`,
+					? error.message
+					: 'An error occurred while processing the attachment.',
 			);
 		}
 	}
@@ -194,5 +186,26 @@ export class AddStickerCommand extends Command {
 			content: message,
 			ephemeral: true,
 		});
+	}
+
+	/**
+	 * Creates a command metric record.
+	 * @param {Command.ContextMenuCommandInteraction} interaction - The interaction object.
+	 * @returns {Promise<void>}
+	 */
+	private async createCommandMetric(
+		interaction: Command.ContextMenuCommandInteraction,
+	) {
+		try {
+			const metricData: Prisma.CommandMetricsCreateInput = {
+				commandName: this.commandName,
+				guild: { connect: { id: interaction.guildId! } },
+				userId: interaction.user.id,
+			};
+			await prismaService.createCommandMetric(metricData);
+			container.logger.debug('Command metric created successfully');
+		} catch (error) {
+			container.logger.error('Failed to create command metric:', error);
+		}
 	}
 }
