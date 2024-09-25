@@ -32,11 +32,11 @@ generator docs {
 // https://www.npmjs.com/package/prisma-dbml-generator
 generator dbml {
   provider   = "prisma-dbml-generator"
-  output     = "../dbml"
-  outputName = "awesome.dbml"
-  projectName = "Project Name"
+  output     = "./dbml"
+  outputName = "sticker-manager.dbml"
+  projectName = env("APP_NAME")
   projectDatabaseType = "PostgreSQL"
-  projectNote = "Test project description"
+  projectNote = "Discord Sticker Manager Database"
 }
 
 // ==========================================

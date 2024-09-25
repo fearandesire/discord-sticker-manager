@@ -1,0 +1,107 @@
+//// ------------------------------------------------------
+//// THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+//// ------------------------------------------------------
+
+Project "(function)" {
+  database_type: 'PostgreSQL'
+  Note: 'Discord Sticker Manager Database'
+}
+
+Table CommandMetrics {
+  id String [pk]
+  commandName CommandName [not null]
+  guildId String [not null]
+  userId String [not null]
+  executedAt DateTime [default: `now()`, not null]
+  guild Guild [not null]
+}
+
+Table DailyActiveUsers {
+  id String [pk]
+  date DateTime [not null]
+  userCount Int [not null]
+  guildId String [not null]
+
+  indexes {
+    (date, guildId) [unique]
+  }
+}
+
+Table MonthlyActiveUsers {
+  id String [pk]
+  yearMonth String [not null]
+  userCount Int [not null]
+  guildId String [not null]
+
+  indexes {
+    (yearMonth, guildId) [unique]
+  }
+}
+
+Table StickerCreation {
+  id String [pk]
+  stickerId String [not null]
+  creatorId String [not null]
+  guild Guild [not null]
+  guildId String [not null]
+  createdAt DateTime [default: `now()`, not null]
+}
+
+Table Guild {
+  id String [pk]
+  guildId String [unique, not null]
+  name String [not null]
+  joinedAt DateTime [default: `now()`, not null]
+  leftAt DateTime
+  hasPremium Boolean [not null, default: false]
+  memberCount Int [not null]
+  stickerMetrics StickerMetrics [not null]
+  stickerCreations StickerCreation [not null]
+  commandMetrics CommandMetrics [not null]
+  config GuildConfig
+}
+
+Table GuildConfig {
+  id String [pk]
+  guildId String [unique, not null]
+  logsChannelId String
+  guild Guild [not null]
+}
+
+Table GlobalMetadata {
+  id String [pk]
+  key GlobalMetadataKeys [unique, not null]
+  value String [not null]
+}
+
+Table StickerMetrics {
+  id String [pk]
+  stickerId String [not null]
+  userId String [not null]
+  guild Guild [not null]
+  guildId String [not null]
+  usedAt DateTime [default: `now()`, not null]
+}
+
+Enum CommandName {
+  CREATE_STICKER
+  EDIT_STICKER
+  DELETE_STICKER
+  PING
+  HELP
+}
+
+Enum GlobalMetadataKeys {
+  GMETA_CREATE_STICKER_MSG
+  GMETA_EDIT_STICKER_MSG
+  GMETA_DELETE_STICKER_MSG
+  GMETA_GLOBAL_MSG
+}
+
+Ref: CommandMetrics.guildId > Guild.guildId
+
+Ref: StickerCreation.guildId > Guild.guildId
+
+Ref: GuildConfig.guildId - Guild.guildId
+
+Ref: StickerMetrics.guildId > Guild.guildId
