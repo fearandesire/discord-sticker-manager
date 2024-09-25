@@ -48,8 +48,9 @@ export class StickerService {
 	public async editSticker(
 		guild: Guild,
 		currentName: string,
-		newName: string,
-		newDescription: string,
+		newName: string | null,
+		newDescription: string | null,
+		tag: string | null,
 	): Promise<void> {
 		const sticker = guild.stickers.cache.find(
 			(s) => s.name.toLowerCase() === currentName.toLowerCase(),
@@ -59,17 +60,28 @@ export class StickerService {
 			throw new Error(`Sticker "${currentName}" not found.`);
 		}
 
-		if (newName.length > StickerService.MAX_NAME_LENGTH) {
+		if (newName && newName.length > StickerService.MAX_NAME_LENGTH) {
 			throw new Error(
 				`New sticker name exceeds the maximum length of ${StickerService.MAX_NAME_LENGTH} characters.`,
 			);
 		}
 
 		try {
-			await sticker.edit({
-				name: newName,
-				description: newDescription,
-			});
+			const updateData: {
+				name?: string;
+				description?: string;
+				tags?: string;
+			} = {};
+
+			if (newName) updateData.name = newName;
+			if (newDescription) updateData.description = newDescription;
+			if (tag) updateData.tags = tag;
+
+			if (Object.keys(updateData).length === 0) {
+				throw new Error('No valid updates provided for the sticker.');
+			}
+
+			await sticker.edit(updateData);
 		} catch (error) {
 			throw new Error(`Failed to edit sticker: ${(error as Error).message}`);
 		}

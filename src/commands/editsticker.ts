@@ -22,13 +22,19 @@ export class UserCommand extends Command {
 						option
 							.setName('new_name')
 							.setDescription('The new name of the sticker')
-							.setRequired(true),
+							.setRequired(false),
 					)
 					.addStringOption((option) =>
 						option
 							.setName('new_description')
 							.setDescription('The new description of the sticker')
-							.setRequired(true),
+							.setRequired(false),
+					)
+					.addStringOption((option) =>
+						option
+							.setName('new_tag')
+							.setDescription('The new tag for the sticker (emoji)')
+							.setRequired(false),
 					),
 			{
 				idHints: ['1288336668457304137'],
@@ -46,12 +52,21 @@ export class UserCommand extends Command {
 			});
 			return;
 		}
+
 		const currentName = interaction.options.getString('current_name', true);
-		const newName = interaction.options.getString('new_name', true);
-		const newDescription = interaction.options.getString(
-			'new_description',
-			true,
-		);
+		const newName = interaction.options.getString('new_name') || null;
+		const newDescription =
+			interaction.options.getString('new_description') || null;
+		const newTag = interaction.options.getString('new_tag') || null;
+
+		if (!newName && !newDescription && !newTag) {
+			await interaction.reply({
+				content:
+					'You must provide at least one of: new name, new description, or new tag.',
+				ephemeral: true,
+			});
+			return;
+		}
 
 		try {
 			const stickerService = new StickerService();
@@ -60,6 +75,7 @@ export class UserCommand extends Command {
 				currentName,
 				newName,
 				newDescription,
+				newTag,
 			);
 			await interaction.reply({
 				content: `Sticker "${currentName}" has been updated successfully.`,

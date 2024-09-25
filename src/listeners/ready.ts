@@ -47,10 +47,10 @@ ${line03}${dev ? ` ${pad}${blc('<')}${llc('/')}${blc('>')} ${llc('DEVELOPMENT MO
 	private printStoreDebugInformation() {
 		const { client, logger } = this.container;
 		const stores = [...client.stores.values()];
-		const last = stores.pop()!;
-
-		for (const store of stores) logger.info(this.styleStore(store, false));
-		logger.info(this.styleStore(last, true));
+		const last = stores.pop();
+		if (last) {
+			for (const store of stores) logger.info(this.styleStore(store, false));
+		}
 	}
 
 	private styleStore(store: StoreRegistryValue, last: boolean) {
