@@ -5,6 +5,7 @@ import type { Message } from 'discord.js';
 export class UserEvent extends Listener<typeof Events.MentionPrefixOnly> {
 	public override async run(message: Message) {
 		const prefix = this.container.client.options.defaultPrefix;
+		// @ts-ignore
 		return message.channel.send(prefix ? `My prefix in this guild is: \`${prefix}\`` : 'Cannot find any Prefix for Message Commands.');
 	}
 }

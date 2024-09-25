@@ -2,8 +2,8 @@
 	"name": "discord-sticker-manager",
 	"version": "1.0.0",
 	"main": "dist/index.js",
-	"author": "@sapphire",
-	"license": "UNLICENSE",
+	"author": "fearandesire",
+	"license": "MIT",
 	"type": "commonjs",
 	"dependencies": {
 		"@sapphire/decorators": "^6.0.4",
