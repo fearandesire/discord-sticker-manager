@@ -1,0 +1,97 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+generator erd {
+  provider = "prisma-erd-generator"
+}
+
+generator docs {
+  provider = "node node_modules/prisma-docs-generator"
+  output = "./docs"
+  includeRelationFields = false
+}
+
+enum CommandName {
+  CREATE_STICKER
+  EDIT_STICKER
+  DELETE_STICKER
+  PING
+  HELP
+}
+
+// Track command usage metrics
+model CommandMetrics {
+  id String @id @default(uuid())
+  commandName CommandName
+  guildId String
+  userId String
+  executedAt DateTime @default(now())
+  guild     Guild    @relation(fields: [guildId], references: [guildId])
+  @@index([guildId, commandName])
+  @@index([executedAt])
+}
+
+// Track daily active users
+model DailyActiveUsers {
+  id String @id @default(uuid())
+  date DateTime
+  userCount Int
+  guildId String
+  @@unique([date, guildId])
+}
+
+// Track monthly active users
+model MonthlyActiveUsers {
+  id String @id @default(uuid())
+  yearMonth String
+  userCount Int
+  guildId String
+  @@unique([yearMonth, guildId])
+}
+
+// Track sticker creation
+model StickerCreation {
+  id String @id @default(uuid())
+  stickerId String
+  creatorId String
+  guild     Guild    @relation(fields: [guildId], references: [guildId])
+  guildId String
+  createdAt DateTime @default(now())
+}
+
+// Track guilds
+model Guild {
+  id            String           @id @default(uuid())
+  guildId       String           @unique
+  name          String
+  joinedAt      DateTime         @default(now())
+  leftAt        DateTime?
+  hasPremium    Boolean          @default(false)
+  memberCount   Int
+  stickerMetrics StickerMetrics[]
+  stickerCreations StickerCreation[]
+  commandMetrics CommandMetrics[]
+}
+
+// Track Sticker Usage for Guilds information
+model StickerMetrics {
+  id        String   @id @default(uuid())
+  stickerId String
+  userId    String
+  guild     Guild    @relation(fields: [guildId], references: [guildId])
+  guildId   String
+  usedAt    DateTime @default(now())
+}

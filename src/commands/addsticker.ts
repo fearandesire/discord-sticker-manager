@@ -1,5 +1,5 @@
 import { ApplyOptions } from '@sapphire/decorators';
-import { Command } from '@sapphire/framework';
+import { Command, container } from '@sapphire/framework';
 import { Stopwatch } from '@sapphire/stopwatch';
 import {
 	ApplicationCommandType,
@@ -9,7 +9,6 @@ import {
 	type Sticker,
 } from 'discord.js';
 import { StickerService } from '../services/sticker-service';
-import { logDebug } from '../utils/debug-utils';
 import { processImage } from '../utils/image-processor';
 
 /**
@@ -104,7 +103,7 @@ export class AddStickerCommand extends Command {
 			);
 
 			const elapsed = stopwatch.stop().toString();
-			logDebug(`Sticker extraction completed in ${elapsed}`);
+			container.logger.debug(`Sticker extraction completed in ${elapsed}`);
 
 			return interaction.reply({
 				content: `Sticker added to the server!\n**Name:** \`${newSticker.name}\``,
@@ -112,7 +111,10 @@ export class AddStickerCommand extends Command {
 			});
 		} catch (error) {
 			const elapsed = stopwatch.stop().toString();
-			logDebug(`Error adding existing sticker (${elapsed}):`, error);
+			container.logger.debug(
+				`Error adding existing sticker (${elapsed}):`,
+				error,
+			);
 			return this.replyWithError(
 				interaction,
 				error instanceof Error
@@ -155,7 +157,9 @@ export class AddStickerCommand extends Command {
 			);
 
 			const elapsed = stopwatch.stop().toString();
-			logDebug(`Attachment sticker creation completed in ${elapsed}`);
+			container.logger.debug(
+				`Attachment sticker creation completed in ${elapsed}`,
+			);
 
 			return interaction.reply({
 				content: `Sticker created!\n**Name:** \`${sticker.name}\``,
@@ -163,7 +167,10 @@ export class AddStickerCommand extends Command {
 			});
 		} catch (error) {
 			const elapsed = stopwatch.stop().toString();
-			logDebug(`Error processing the attachment (${elapsed}):`, error);
+			container.logger.debug(
+				`Error processing the attachment (${elapsed}):`,
+				error,
+			);
 			return this.replyWithError(
 				interaction,
 				error instanceof Error
