@@ -1,9 +1,8 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
+// ==========================================
+// CONFIG
+// ==========================================
 
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
+// https://www.npmjs.com/package/prisma-client-js
 generator client {
   provider = "prisma-client-js"
 }
@@ -14,14 +13,30 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
+// ==========================================
+// GENERATORS
+// ==========================================
+
+// https://www.npmjs.com/package/prisma-erd-generator
 generator erd {
   provider = "prisma-erd-generator"
 }
 
+// https://www.npmjs.com/package/prisma-docs-generator
 generator docs {
   provider = "node node_modules/prisma-docs-generator"
   output = "./docs"
   includeRelationFields = false
+}
+
+// https://www.npmjs.com/package/prisma-dbml-generator
+generator dbml {
+  provider   = "prisma-dbml-generator"
+  output     = "../dbml"
+  outputName = "awesome.dbml"
+  projectName = "Project Name"
+  projectDatabaseType = "PostgreSQL"
+  projectNote = "Test project description"
 }
 
 // ==========================================
