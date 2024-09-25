@@ -1,5 +1,3 @@
-import { prismaService } from '@/lib/db/prisma-service';
-import { CommandName } from '@/types/db-interface';
 import type { Prisma } from '@prisma/client';
 import { ApplyOptions } from '@sapphire/decorators';
 import { Command, container } from '@sapphire/framework';
@@ -10,7 +8,9 @@ import {
 	type Message,
 	type Sticker,
 } from 'discord.js';
+import { prismaService } from '../lib/db/prisma-service';
 import { StickerService } from '../services/sticker-service';
+import { CommandName } from '../types/db-interface';
 import { processImage } from '../utils/image-processor';
 /**
  * Command to add a new sticker to the guild.
@@ -197,11 +197,28 @@ export class AddStickerCommand extends Command {
 		interaction: Command.ContextMenuCommandInteraction,
 	) {
 		try {
+			const guildId = interaction.guildId!;
+
+			// First, try to get the existing guild
+			let guild = await prismaService.getGuild(guildId);
+
+			// If the guild doesn't exist, then upsert it
+			if (!guild) {
+				const guildMemberCount = interaction.guild?.memberCount || 0;
+				const result = await prismaService.upsertGuildWithConfig(guildId, {
+					guildId: guildId,
+					name: interaction.guild?.name || 'Unknown Guild',
+					memberCount: guildMemberCount,
+				});
+				guild = result.guild;
+			}
+
 			const metricData: Prisma.CommandMetricsCreateInput = {
 				commandName: this.commandName,
-				guild: { connect: { id: interaction.guildId! } },
+				guild: { connect: { id: guild.id } },
 				userId: interaction.user.id,
 			};
+
 			await prismaService.createCommandMetric(metricData);
 			container.logger.debug('Command metric created successfully');
 		} catch (error) {

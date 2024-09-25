@@ -9,11 +9,7 @@
 		"outDir": "dist",
 		"tsBuildInfoFile": "dist/.tsbuildinfo",
 		"skipLibCheck": true,
-		"target": "ES2022",
-		"baseUrl": ".",
-		"paths": {
-			"@/*": ["src/*"]
-		}
+		"target": "ES2022"
 	},
 	"include": ["src", "src/types/**/*.ts"],
 	"exclude": ["node_modules", "dist"]

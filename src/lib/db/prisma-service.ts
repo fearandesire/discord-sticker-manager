@@ -1,16 +1,19 @@
-import prisma from '@/lib/db';
-import type {
-	CommandMetrics,
-	Guild,
-	GuildConfig,
-	Prisma,
-} from '@prisma/client';
-import { Logger } from '@/lib/logger';
+import type { CommandMetrics, Guild, GuildConfig } from '@prisma/client';
+import type { Prisma } from '@prisma/client';
+import type { PrismaClient } from '@prisma/client';
+import { container } from '@sapphire/framework';
+import { Logger } from '../logger';
 
 /**
  * PrismaService class for handling database operations using Prisma ORM.
  */
 class PrismaService {
+	private prisma: PrismaClient;
+
+	constructor() {
+		this.prisma = container.prisma;
+	}
+
 	/**
 	 * Creates a new guild in the database.
 	 * Default setup will create a GuildConfig entry as well
@@ -19,7 +22,7 @@ class PrismaService {
 	 */
 	async createGuild(data: Prisma.GuildCreateInput): Promise<Guild> {
 		try {
-			return await prisma.$transaction(async (tx) => {
+			return await this.prisma.$transaction(async (tx) => {
 				const guild = await tx.guild.create({ data });
 				await tx.guildConfig.create({
 					data: {
@@ -40,7 +43,7 @@ class PrismaService {
 	 * @returns {Promise<Guild | null>} The found guild or null if not found.
 	 */
 	async getGuild(id: string): Promise<Guild | null> {
-		return prisma.guild.findUnique({ where: { id } });
+		return this.prisma.guild.findUnique({ where: { id } });
 	}
 
 	/**
@@ -50,7 +53,7 @@ class PrismaService {
 	 * @returns {Promise<Guild>} The updated guild.
 	 */
 	async updateGuild(id: string, data: Prisma.GuildUpdateInput): Promise<Guild> {
-		return prisma.guild.update({ where: { id }, data });
+		return this.prisma.guild.update({ where: { id }, data });
 	}
 
 	/**
@@ -59,7 +62,7 @@ class PrismaService {
 	 * @returns {Promise<Guild>} The deleted guild.
 	 */
 	async deleteGuild(id: string): Promise<Guild> {
-		return prisma.guild.delete({ where: { id } });
+		return this.prisma.guild.delete({ where: { id } });
 	}
 
 	/**
@@ -70,7 +73,7 @@ class PrismaService {
 	async createGuildConfig(
 		data: Prisma.GuildConfigCreateInput,
 	): Promise<GuildConfig> {
-		return prisma.guildConfig.create({ data });
+		return this.prisma.guildConfig.create({ data });
 	}
 
 	/**
@@ -79,7 +82,7 @@ class PrismaService {
 	 * @returns {Promise<GuildConfig | null>} The found guild configuration or null if not found.
 	 */
 	async getGuildConfig(guildId: string): Promise<GuildConfig | null> {
-		return prisma.guildConfig.findUnique({ where: { guildId } });
+		return this.prisma.guildConfig.findUnique({ where: { guildId } });
 	}
 
 	/**
@@ -92,7 +95,7 @@ class PrismaService {
 		guildId: string,
 		data: Prisma.GuildConfigUpdateInput,
 	): Promise<GuildConfig> {
-		return prisma.guildConfig.update({ where: { guildId }, data });
+		return this.prisma.guildConfig.update({ where: { guildId }, data });
 	}
 
 	/**
@@ -101,7 +104,7 @@ class PrismaService {
 	 * @returns {Promise<GuildConfig>} The deleted guild configuration.
 	 */
 	async deleteGuildConfig(guildId: string): Promise<GuildConfig> {
-		return prisma.guildConfig.delete({ where: { guildId } });
+		return this.prisma.guildConfig.delete({ where: { guildId } });
 	}
 
 	/**
@@ -112,7 +115,7 @@ class PrismaService {
 	async createCommandMetric(
 		data: Prisma.CommandMetricsCreateInput,
 	): Promise<CommandMetrics> {
-		return prisma.commandMetrics.create({ data });
+		return this.prisma.commandMetrics.create({ data });
 	}
 
 	/**
@@ -121,7 +124,7 @@ class PrismaService {
 	 * @returns {Promise<CommandMetrics | null>} The found command metric or null if not found.
 	 */
 	async getCommandMetric(id: string): Promise<CommandMetrics | null> {
-		return prisma.commandMetrics.findUnique({ where: { id } });
+		return this.prisma.commandMetrics.findUnique({ where: { id } });
 	}
 
 	/**
@@ -134,7 +137,7 @@ class PrismaService {
 		id: string,
 		data: Prisma.CommandMetricsUpdateInput,
 	): Promise<CommandMetrics> {
-		return prisma.commandMetrics.update({ where: { id }, data });
+		return this.prisma.commandMetrics.update({ where: { id }, data });
 	}
 
 	/**
@@ -143,7 +146,7 @@ class PrismaService {
 	 * @returns {Promise<CommandMetrics>} The deleted command metric.
 	 */
 	async deleteCommandMetric(id: string): Promise<CommandMetrics> {
-		return prisma.commandMetrics.delete({ where: { id } });
+		return this.prisma.commandMetrics.delete({ where: { id } });
 	}
 
 	/**
@@ -154,10 +157,44 @@ class PrismaService {
 	async getGuildWithConfig(
 		guildId: string,
 	): Promise<(Guild & { config: GuildConfig | null }) | null> {
-		return prisma.guild.findUnique({
-			where: { id: guildId },
+		return this.prisma.guild.findUnique({
+			where: { guildId: guildId },
 			include: { config: true },
 		});
+	}
+
+	/**
+	 * Creates or updates a guild and ensures a corresponding GuildConfig exists.
+	 * @param {string} guildId - The ID of the guild.
+	 * @param {Prisma.GuildCreateInput} guildData - The data for creating or updating the guild.
+	 * @returns {Promise<{ guild: Guild; config: GuildConfig }>} The created or updated guild and its config.
+	 */
+	async upsertGuildWithConfig(
+		guildId: string,
+		guildData: Prisma.GuildCreateInput,
+	): Promise<{ guild: Guild; config: GuildConfig }> {
+		try {
+			return await this.prisma.$transaction(async (tx) => {
+				// Upsert the Guild
+				const guild = await tx.guild.upsert({
+					where: { guildId: guildId },
+					update: guildData,
+					create: { ...guildData, id: guildId },
+				});
+
+				// Upsert the GuildConfig
+				const config = await tx.guildConfig.upsert({
+					where: { guildId: guild.id },
+					update: {}, // No updates if it exists
+					create: { guildId: guild.id },
+				});
+
+				return { guild, config };
+			});
+		} catch (error) {
+			Logger.error(`Failed to upsert guild with config: ${error}`);
+			throw error;
+		}
 	}
 }
 

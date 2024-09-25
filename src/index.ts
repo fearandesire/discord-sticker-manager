@@ -1,33 +1,5 @@
-import { LogLevel, SapphireClient } from '@sapphire/framework';
-import { GatewayIntentBits } from 'discord.js';
-import { env } from './lib/setup';
+import { CustomClient } from './lib/custom-client';
 
-const client = new SapphireClient({
-	defaultPrefix: '!',
-	regexPrefix: /^(hey +)?bot[,! ]/i,
-	caseInsensitiveCommands: true,
-	logger: {
-		level: LogLevel.Debug,
-	},
-	intents: [
-		GatewayIntentBits.DirectMessages,
-		GatewayIntentBits.GuildMessages,
-		GatewayIntentBits.Guilds,
-		GatewayIntentBits.MessageContent,
-	],
-	loadMessageCommandListeners: true,
-});
+const client = new CustomClient();
 
-const main = async () => {
-	try {
-		client.logger.info('Logging in');
-		await client.login(env.DISCORD_TOKEN);
-		client.logger.info('logged in');
-	} catch (error) {
-		client.logger.fatal(error);
-		client.destroy();
-		process.exit(1);
-	}
-};
-
-main();
+client.start();

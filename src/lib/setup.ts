@@ -14,8 +14,8 @@ ApplicationCommandRegistries.setDefaultBehaviorWhenNotIdentical(
 	RegisterBehavior.BulkOverwrite,
 );
 
-// Export the parsed environment variables
-export { env };
-
 // Enable colorette
 colorette.createColors({ useColor: true });
+
+// Export the parsed environment variables
+export { env };

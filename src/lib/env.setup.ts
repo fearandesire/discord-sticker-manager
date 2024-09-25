@@ -9,7 +9,7 @@ const envSchema = z.object({
 	DISCORD_TOKEN: z.string().min(1),
 	OWNERS: z.string().transform((val) => val.split(',').map((id) => id.trim())),
 	NODE_ENV: z
-		.enum(['development', 'production', 'test'])
+		.enum(['development', 'production', 'test', 'debug'])
 		.default('development'),
 	DATABASE_URL: z.string().min(1),
 	DIRECT_URL: z.string().min(1),
