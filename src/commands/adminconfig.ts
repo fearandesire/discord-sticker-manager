@@ -34,7 +34,7 @@ export class AdminConfigCommand extends Command {
 										{ name: 'Description', value: 'description' },
 										{ name: 'Author', value: 'author' },
 										{ name: 'License', value: 'license' },
-										{ name: 'Homepage', value: 'homepage' },
+										{ name: 'Github', value: 'github' },
 									),
 							)
 							.addStringOption((option) =>
@@ -77,10 +77,30 @@ export class AdminConfigCommand extends Command {
 				{ name: 'Description', value: appInfo.description },
 				{ name: 'Author', value: appInfo.author },
 				{ name: 'License', value: appInfo.license },
-				{ name: 'Homepage', value: appInfo.homepage },
+				{ name: 'Github', value: `[${appInfo.github}](${appInfo.github})` },
 			);
 
-		return interaction.reply({ embeds: [embed], ephemeral: true });
+		const metadataEmbed = this.createMetadataEmbed(appInfo);
+
+		return interaction.reply({
+			embeds: [embed, metadataEmbed],
+			ephemeral: true,
+		});
+	}
+
+	private createMetadataEmbed(appInfo: AppInfo) {
+		const embed = new EmbedBuilder().setTitle('Metadata');
+		if (appInfo.metadata && typeof appInfo.metadata === 'object') {
+			embed.addFields(
+				Object.entries(appInfo.metadata).map(([key, value]) => ({
+					name: key,
+					value: value?.toString() ?? 'N/A',
+				})),
+			);
+		} else {
+			embed.setDescription('No metadata available');
+		}
+		return embed;
 	}
 
 	private async updateAppInfo(

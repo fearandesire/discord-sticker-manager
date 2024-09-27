@@ -1,4 +1,5 @@
 import type { AppInfo } from '@prisma/client';
+import type { Prisma } from '@prisma/client';
 import { prismaService } from '../db/prisma-service';
 
 export const AppInfoService = {
@@ -12,9 +13,7 @@ export const AppInfoService = {
 		return appInfo;
 	},
 
-	async updateAppInfo(
-		data: Partial<Omit<AppInfo, 'id' | 'createdAt' | 'updatedAt'>>,
-	): Promise<AppInfo> {
+	async updateAppInfo(data: Prisma.AppInfoUpdateInput): Promise<AppInfo> {
 		const existingAppInfo = await this.getAppInfo();
 
 		// Use the extended prismaService method
@@ -29,7 +28,7 @@ export const AppInfoService = {
 			description: 'A simple Discord app to manage stickers in your server',
 			author: 'fenixforever',
 			license: 'MIT',
-			homepage: 'https://github.com/fearandesire',
+			github: 'https://github.com/fearandesire',
 		});
 	},
 };

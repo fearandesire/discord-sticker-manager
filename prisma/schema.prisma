@@ -150,7 +150,8 @@ model AppInfo {
   description String
   author      String
   license     String
-  homepage    String
+  github      String
+  metadata    Json?    @default("{}")
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 

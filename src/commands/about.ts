@@ -31,11 +31,9 @@ export class UserCommand extends Command {
 			.setTitle(`About ${appInfo.name}`)
 			.setDescription(appInfo.description)
 			.addFields(
+				{ name: 'Developer', value: appInfo.author, inline: true },
 				{ name: 'Version', value: appInfo.version, inline: true },
-				{ name: 'Author', value: appInfo.author, inline: true },
-				{ name: 'License', value: appInfo.license, inline: true },
 			)
-			.setFooter({ text: `Homepage: ${appInfo.homepage}` })
 			.setColor('#0099ff');
 
 		return interaction.reply({ embeds: [embed] });
