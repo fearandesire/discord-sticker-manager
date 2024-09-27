@@ -1,13 +1,17 @@
 import { ApplyOptions } from '@sapphire/decorators';
 import { Command } from '@sapphire/framework';
 import { InteractionContextType } from 'discord.js';
+import { commandMetricService } from '../services/command-metric-service';
 import { StickerService } from '../services/sticker-service';
+import { CommandName } from '../types/db-interface';
 
 @ApplyOptions<Command.Options>({
 	description: 'Edit an existing sticker',
 	preconditions: ['CanManageStickers'],
 })
-export class UserCommand extends Command {
+export class EditStickerCommand extends Command {
+	private readonly commandName = CommandName.EDIT_STICKER;
+
 	public override registerApplicationCommands(registry: Command.Registry) {
 		registry.registerChatInputCommand(
 			(builder) =>
@@ -80,8 +84,24 @@ export class UserCommand extends Command {
 				newDescription,
 				newTag,
 			);
+
+			// Create command metric
+			await commandMetricService.createCommandMetric(
+				interaction.guildId!,
+				interaction.user.id,
+				this.commandName,
+				interaction.guild?.name,
+			);
+
+			// Prepare the response message
+			let responseContent = `Sticker "${currentName}" has been updated successfully.\n\nUpdated information:`;
+			if (newName) responseContent += `\n- New name: ${newName}`;
+			if (newDescription)
+				responseContent += `\n- New description: ${newDescription}`;
+			if (newTag) responseContent += `\n- New tag: ${newTag}`;
+
 			await interaction.reply({
-				content: `Sticker "${currentName}" has been updated successfully.`,
+				content: responseContent,
 				ephemeral: true,
 			});
 		} catch (error) {

@@ -54,7 +54,7 @@ Table Guild {
   joinedAt DateTime [default: `now()`, not null]
   leftAt DateTime
   hasPremium Boolean [not null, default: false]
-  memberCount Int [not null]
+  memberCount Int [not null, default: 0]
   stickerMetrics StickerMetrics [not null]
   stickerCreations StickerCreation [not null]
   commandMetrics CommandMetrics [not null]

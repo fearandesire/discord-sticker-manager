@@ -111,7 +111,7 @@ model Guild {
   joinedAt      DateTime         @default(now())
   leftAt        DateTime?
   hasPremium    Boolean          @default(false)
-  memberCount   Int
+  memberCount   Int              @default(0)
   stickerMetrics StickerMetrics[]
   stickerCreations StickerCreation[]
   commandMetrics CommandMetrics[]

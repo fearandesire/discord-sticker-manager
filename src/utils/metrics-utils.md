@@ -1,4 +1,3 @@
-import prisma from '@/lib/db';
 import { format, startOfDay, startOfMonth } from 'date-fns';
 
 /**
