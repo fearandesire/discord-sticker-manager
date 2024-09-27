@@ -37,11 +37,16 @@ export class StickerService {
 	 * @param username - The username of the user adding the sticker.
 	 * @returns The sticker configuration object.
 	 */
-	private static getStickerConfig(username: string) {
+	private static getStickerConfig(
+		username: string,
+		description?: string,
+		tag?: string,
+	) {
 		return {
-			description: `Added by StickerManager via user ${username}`,
+			description:
+				description || `Added by StickerManager via user ${username}`,
 			reason: `Added by StickerManager via user ${username}`,
-			tag: StickerService.DEFAULT_TAG,
+			tag: tag || StickerService.DEFAULT_TAG,
 		};
 	}
 
@@ -59,13 +64,15 @@ export class StickerService {
 		imageBuffer: Buffer,
 		attachmentName: string,
 		username: string,
+		description?: string,
+		tag?: string,
 	): Promise<Sticker> {
 		if (imageBuffer.length > StickerService.MAX_FILE_SIZE) {
 			throw new Error("Image size exceeds our app's maximum limit of 50MB.");
 		}
 
 		const stickerName = this.getStickerName(attachmentName);
-		const config = StickerService.getStickerConfig(username);
+		const config = StickerService.getStickerConfig(username, description, tag);
 
 		const sticker = await guild.stickers.create({
 			file: imageBuffer,
@@ -175,6 +182,8 @@ export class StickerService {
 		guild: Guild,
 		existingSticker: Sticker,
 		username: string,
+		description?: string,
+		tag?: string,
 	): Promise<Sticker> {
 		const stickerUrl = existingSticker.url;
 		const response = await fetch(stickerUrl);
@@ -185,14 +194,14 @@ export class StickerService {
 		}
 
 		const stickerName = this.getStickerName(existingSticker.name);
-		const config = StickerService.getStickerConfig(username);
+		const config = StickerService.getStickerConfig(username, description, tag);
 
 		const newSticker = await guild.stickers.create({
 			file: imageBuffer,
 			name: stickerName,
 			description: config.description,
 			reason: config.reason,
-			tags: existingSticker.tags || config.tag,
+			tags: tag || existingSticker.tags || config.tag,
 		});
 
 		return newSticker;

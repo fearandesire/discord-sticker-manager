@@ -3,6 +3,7 @@ import { Command, container } from '@sapphire/framework';
 import {
 	ApplicationCommandType,
 	type Attachment,
+	EmbedBuilder,
 	InteractionContextType,
 	type Message,
 	type Sticker,
@@ -11,6 +12,7 @@ import { commandMetricService } from '../services/command-metric-service';
 import { StickerService } from '../services/sticker-service';
 import { CommandName } from '../types/db-interface';
 import { processImage } from '../utils/image-processor';
+
 /**
  * Command to add a new sticker to the guild.
  * @extends {Command}
@@ -35,6 +37,24 @@ export class AddStickerCommand extends Command {
 			{
 				idHints: ['1288306794082471936'],
 			},
+		);
+
+		registry.registerChatInputCommand((builder) =>
+			builder
+				.setName('addsticker')
+				.setDescription('Add a new sticker to the server')
+				.addAttachmentOption((option) =>
+					option
+						.setName('image')
+						.setDescription('The image to use as a sticker')
+						.setRequired(true),
+				)
+				.addStringOption((option) =>
+					option
+						.setName('name')
+						.setDescription('The name for the new sticker')
+						.setRequired(true),
+				),
 		);
 	}
 
@@ -106,9 +126,10 @@ export class AddStickerCommand extends Command {
 
 			await this.createCommandMetric(interaction);
 
-			const responseText = `Sticker added to the server!\n**Name:** \`${newSticker.name}\`\nSet a name, description, and tags for the sticker via /editsticker <${newSticker.name}>, or delete it via /deletesticker <${newSticker.name}>`;
+			const embed = this.createSuccessEmbed(newSticker.name);
+
 			return interaction.reply({
-				content: responseText,
+				embeds: [embed],
 				ephemeral: true,
 			});
 		} catch (error) {
@@ -129,8 +150,11 @@ export class AddStickerCommand extends Command {
 	 * @returns {Promise<void>}
 	 */
 	private async addAttachmentAsSticker(
-		interaction: Command.ContextMenuCommandInteraction,
+		interaction:
+			| Command.ContextMenuCommandInteraction
+			| Command.ChatInputCommandInteraction,
 		attachment: Attachment,
+		name?: string,
 	) {
 		try {
 			const response = await fetch(attachment.url);
@@ -149,7 +173,7 @@ export class AddStickerCommand extends Command {
 			const sticker = await stickerService.createSticker(
 				guild,
 				Buffer.from(processedBuffer),
-				attachment.name,
+				name || attachment.name,
 				interaction.user.username,
 			);
 
@@ -157,8 +181,10 @@ export class AddStickerCommand extends Command {
 
 			await this.createCommandMetric(interaction);
 
+			const embed = this.createSuccessEmbed(sticker.name);
+
 			return interaction.reply({
-				content: `Sticker created!\n**Name:** \`${sticker.name}\``,
+				embeds: [embed],
 				ephemeral: true,
 			});
 		} catch (error) {
@@ -179,11 +205,18 @@ export class AddStickerCommand extends Command {
 	 * @returns {Promise<void>}
 	 */
 	private replyWithError(
-		interaction: Command.ContextMenuCommandInteraction,
+		interaction:
+			| Command.ContextMenuCommandInteraction
+			| Command.ChatInputCommandInteraction,
 		message: string,
 	) {
+		const embed = new EmbedBuilder()
+			.setColor('#FF0000')
+			.setTitle('Error')
+			.setDescription(message);
+
 		return interaction.reply({
-			content: message,
+			embeds: [embed],
 			ephemeral: true,
 		});
 	}
@@ -194,7 +227,9 @@ export class AddStickerCommand extends Command {
 	 * @returns {Promise<void>}
 	 */
 	private async createCommandMetric(
-		interaction: Command.ContextMenuCommandInteraction,
+		interaction:
+			| Command.ContextMenuCommandInteraction
+			| Command.ChatInputCommandInteraction,
 	) {
 		await commandMetricService.createCommandMetric(
 			interaction.guildId!,
@@ -202,5 +237,19 @@ export class AddStickerCommand extends Command {
 			this.commandName,
 			interaction.guild?.name,
 		);
+	}
+
+	private createSuccessEmbed(stickerName: string): EmbedBuilder {
+		return new EmbedBuilder()
+			.setColor('#00FF00')
+			.setTitle('Success')
+			.setDescription(
+				`✅ Sticker \`${stickerName}\` added to the server!\n\n🛠️ Next steps:\n• Edit: /editsticker ${stickerName}\n• Delete: /deletesticker ${stickerName}`,
+			)
+			.addFields({
+				name: 'Support Us',
+				value:
+					'Please consider voting for the bot on [top.gg](https://top.gg) and check out `/about` to learn more!',
+			});
 	}
 }
