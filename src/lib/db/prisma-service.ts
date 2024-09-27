@@ -1,6 +1,7 @@
 import type { CommandMetrics, Guild, GuildConfig } from '@prisma/client';
 import type { Prisma } from '@prisma/client';
 import type { PrismaClient } from '@prisma/client';
+import type { AppInfo } from '@prisma/client';
 import { container } from '@sapphire/framework';
 import { Logger } from '../logger';
 
@@ -193,6 +194,51 @@ class PrismaService {
 			});
 		} catch (error) {
 			Logger.error(`Failed to upsert guild with config: ${error}`);
+			throw error;
+		}
+	}
+
+	/**
+	 * Retrieves the application information from the database.
+	 * @returns {Promise<AppInfo | null>} The application information or null if not found.
+	 */
+	async getAppInfo(): Promise<AppInfo | null> {
+		try {
+			return await this.prisma.appInfo.findFirst();
+		} catch (error) {
+			Logger.error(`Failed to retrieve app info: ${error}`);
+			throw error;
+		}
+	}
+
+	/**
+	 * Updates the application information in the database.
+	 * @param {string} id - The ID of the AppInfo to update.
+	 * @param {Prisma.AppInfoUpdateInput} data - The data to update the AppInfo with.
+	 * @returns {Promise<AppInfo>} The updated AppInfo.
+	 */
+	async updateAppInfo(
+		id: string,
+		data: Prisma.AppInfoUpdateInput,
+	): Promise<AppInfo> {
+		try {
+			return await this.prisma.appInfo.update({ where: { id }, data });
+		} catch (error) {
+			Logger.error(`Failed to update app info: ${error}`);
+			throw error;
+		}
+	}
+
+	/**
+	 * Creates a new AppInfo entry in the database.
+	 * @param {Prisma.AppInfoCreateInput} data - The data for creating a new AppInfo.
+	 * @returns {Promise<AppInfo>} The created AppInfo.
+	 */
+	async createAppInfo(data: Prisma.AppInfoCreateInput): Promise<AppInfo> {
+		try {
+			return await this.prisma.appInfo.create({ data });
+		} catch (error) {
+			Logger.error(`Failed to create app info: ${error}`);
 			throw error;
 		}
 	}

@@ -142,3 +142,17 @@ model StickerMetrics {
   guildId   String
   usedAt    DateTime @default(now())
 }
+
+model AppInfo {
+  id          String   @id @default(cuid())
+  name        String
+  version     String
+  description String
+  author      String
+  license     String
+  homepage    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([id])
+}
