@@ -26,16 +26,16 @@ export class UserCommand extends Command {
 				ephemeral: true,
 			});
 		}
-
+		const aboutDesc = `${appInfo.description}\n\n[GitHub](${appInfo.github})`;
 		const embed = new EmbedBuilder()
 			.setTitle(`About ${appInfo.name}`)
-			.setDescription(appInfo.description)
+			.setDescription(aboutDesc)
 			.addFields(
 				{ name: 'Developer', value: appInfo.author, inline: true },
 				{ name: 'Version', value: appInfo.version, inline: true },
 			)
-			.setColor('#0099ff');
-
+			.setColor('#0099ff')
+			.setURL(appInfo.github);
 		return interaction.reply({ embeds: [embed] });
 	}
 }
