@@ -106,8 +106,9 @@ export class AddStickerCommand extends Command {
 
 			await this.createCommandMetric(interaction);
 
+			const responseText = `Sticker added to the server!\n**Name:** \`${newSticker.name}\`\nSet a name, description, and tags for the sticker via /editsticker <${newSticker.name}>, or delete it via /deletesticker <${newSticker.name}>`;
 			return interaction.reply({
-				content: `Sticker added to the server!\n**Name:** \`${newSticker.name}\``,
+				content: responseText,
 				ephemeral: true,
 			});
 		} catch (error) {
