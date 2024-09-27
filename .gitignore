@@ -15,7 +15,7 @@ dist/
 
 # Ignore the config file (contains sensitive information such as tokens)
 config.ts
-
+!src/commands/config.ts
 # Ignore heapsnapshot and log files
 *.heapsnapshot
 *.log
