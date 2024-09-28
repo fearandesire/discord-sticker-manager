@@ -1,0 +1,12 @@
+services:
+  app:
+    image: ghcr.io/fearandesire/discord-sticker-manager:latest
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3055:3055"
+    environment:
+      - NODE_ENV=production
+    restart: always
+    working_dir: /app
