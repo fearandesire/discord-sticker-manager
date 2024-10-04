@@ -56,6 +56,9 @@ importers:
       prisma:
         specifier: ^5.20.0
         version: 5.20.0
+      prisma-json-types-generator:
+        specifier: ^3.1.1
+        version: 3.1.1(prisma@5.20.0)(typescript@5.4.5)
       sharp:
         specifier: ^0.33.5
         version: 0.33.5
@@ -99,9 +102,6 @@ importers:
       prisma-erd-generator:
         specifier: ^1.11.2
         version: 1.11.2(@prisma/client@5.20.0(prisma@5.20.0))(typescript@5.4.5)
-      prisma-json-types-generator:
-        specifier: ^3.1.1
-        version: 3.1.1(prisma@5.20.0)(typescript@5.4.5)
       tsc-watch:
         specifier: ^6.2.0
         version: 6.2.0(typescript@5.4.5)
