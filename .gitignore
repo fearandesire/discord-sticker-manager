@@ -122,3 +122,8 @@ fabric.properties
 .codebuddy
 .aider*
 .cursorrules
+
+# Prisma docs
+prisma/docs
+prisma/dbml
+prisma/ERD.svg
