@@ -8,6 +8,12 @@ importers:
 
   .:
     dependencies:
+      '@prisma/client':
+        specifier: ^5.20.0
+        version: 5.20.0(prisma@5.20.0)
+      '@sapphire/cli':
+        specifier: ^1.9.3
+        version: 1.9.3
       '@sapphire/decorators':
         specifier: ^6.1.0
         version: 6.1.0
@@ -17,6 +23,9 @@ importers:
       '@sapphire/framework':
         specifier: ^5.2.1
         version: 5.2.1
+      '@sapphire/pieces':
+        specifier: ^4.3.1
+        version: 4.3.1
       '@sapphire/plugin-logger':
         specifier: ^4.0.2
         version: 4.0.2
@@ -44,6 +53,9 @@ importers:
       dotenv:
         specifier: ^16.4.5
         version: 16.4.5
+      prisma:
+        specifier: ^5.20.0
+        version: 5.20.0
       sharp:
         specifier: ^0.33.5
         version: 0.33.5
@@ -57,9 +69,6 @@ importers:
       '@mermaid-js/mermaid-cli':
         specifier: ^11.2.0
         version: 11.2.0(puppeteer@19.11.1(typescript@5.4.5))
-      '@sapphire/cli':
-        specifier: ^1.9.3
-        version: 1.9.3
       '@sapphire/prettier-config':
         specifier: ^2.0.0
         version: 2.0.0
@@ -81,9 +90,6 @@ importers:
       prettier:
         specifier: ^3.3.3
         version: 3.3.3
-      prisma:
-        specifier: ^5.20.0
-        version: 5.20.0
       prisma-dbml-generator:
         specifier: ^0.12.0
         version: 0.12.0
@@ -93,6 +99,9 @@ importers:
       prisma-erd-generator:
         specifier: ^1.11.2
         version: 1.11.2(@prisma/client@5.20.0(prisma@5.20.0))(typescript@5.4.5)
+      prisma-json-types-generator:
+        specifier: ^3.1.1
+        version: 3.1.1(prisma@5.20.0)(typescript@5.4.5)
       tsc-watch:
         specifier: ^6.2.0
         version: 6.2.0(typescript@5.4.5)
@@ -2070,6 +2079,14 @@ packages:
     hasBin: true
     peerDependencies:
       '@prisma/client': ^4.0.0 || ^5.0.0
+
+  prisma-json-types-generator@3.1.1:
+    resolution: {integrity: sha512-LYVBKWcnh6SSPf6jNJuQEmByyZtj79kuxzilCF8962ViBNciBzk+pQ8qt7HR7lFUIOEN3sUeOOhJe1RuytGk6A==}
+    engines: {node: '>=14.0'}
+    hasBin: true
+    peerDependencies:
+      prisma: ^5.20
+      typescript: ^5.6.2
 
   prisma@5.20.0:
     resolution: {integrity: sha512-6obb3ucKgAnsGS9x9gLOe8qa51XxvJ3vLQtmyf52CTey1Qcez3A6W6ROH5HIz5Q5bW+0VpmZb8WBohieMFGpig==}
@@ -4913,6 +4930,13 @@ snapshots:
       - supports-color
       - typescript
       - utf-8-validate
+
+  prisma-json-types-generator@3.1.1(prisma@5.20.0)(typescript@5.4.5):
+    dependencies:
+      '@prisma/generator-helper': 5.20.0
+      prisma: 5.20.0
+      tslib: 2.7.0
+      typescript: 5.4.5
 
   prisma@5.20.0:
     dependencies:

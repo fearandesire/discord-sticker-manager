@@ -7,6 +7,11 @@ generator client {
   provider = "prisma-client-js"
 }
 
+generator json {
+  provider = "prisma-json-types-generator"
+}
+
+
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
@@ -18,26 +23,28 @@ datasource db {
 // ==========================================
 
 // https://www.npmjs.com/package/prisma-erd-generator
-generator erd {
-  provider = "prisma-erd-generator"
-}
+// generator erd {
+//   provider = "prisma-erd-generator"
+//   output   = "./docs/erd"
+//   disabled = true
+// }
 
-// https://www.npmjs.com/package/prisma-docs-generator
-generator docs {
-  provider = "node node_modules/prisma-docs-generator"
-  output = "./docs"
-  includeRelationFields = false
-}
+// // https://www.npmjs.com/package/prisma-docs-generator
+// generator docs {
+//   provider = "node node_modules/prisma-docs-generator"
+//   output   = "./docs"
+//   includeRelationFields = false
+// }
 
-// https://www.npmjs.com/package/prisma-dbml-generator
-generator dbml {
-  provider   = "prisma-dbml-generator"
-  output     = "./dbml"
-  outputName = "sticker-manager.dbml"
-  projectName = env("APP_NAME")
-  projectDatabaseType = "PostgreSQL"
-  projectNote = "Discord Sticker Manager Database"
-}
+// // https://www.npmjs.com/package/prisma-dbml-generator
+// generator dbml {
+//   provider            = "prisma-dbml-generator"
+//   output              = "./dbml"
+//   outputName          = "sticker-manager.dbml"
+//   projectName         = env("APP_NAME")
+//   projectDatabaseType = "PostgreSQL"
+//   projectNote         = "Discord Sticker Manager Database"
+// }
 
 // ==========================================
 // ENUMS
@@ -151,6 +158,7 @@ model AppInfo {
   author      String
   license     String
   github      String
+  /// [AppInfoMetadata]
   metadata    Json?    @default("{}")
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt

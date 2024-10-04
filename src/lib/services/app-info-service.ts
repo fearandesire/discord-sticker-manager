@@ -16,12 +16,10 @@ export const AppInfoService = {
 	async updateAppInfo(data: Prisma.AppInfoUpdateInput): Promise<AppInfo> {
 		const existingAppInfo = await this.getAppInfo();
 
-		// Use the extended prismaService method
 		return prismaService.updateAppInfo(existingAppInfo.id, data);
 	},
 
 	async createDefaultAppInfo(): Promise<AppInfo> {
-		// Use the extended prismaService method
 		return prismaService.createAppInfo({
 			name: 'Sticker Manager',
 			version: '1.0.0',
@@ -29,6 +27,29 @@ export const AppInfoService = {
 			author: 'fenixforever',
 			license: 'MIT',
 			github: 'https://github.com/fearandesire',
+			metadata: {
+				topgg: '',
+				website: '',
+				globalFooter: '',
+			},
+		});
+	},
+
+	async updateMetadata(
+		field: keyof PrismaJson.AppInfoMetadata,
+		value: string,
+	): Promise<AppInfo> {
+		const existingAppInfo = await this.getAppInfo();
+		const currentMetadata =
+			existingAppInfo.metadata as PrismaJson.AppInfoMetadata;
+
+		const updatedMetadata: PrismaJson.AppInfoMetadata = {
+			...currentMetadata,
+			[field]: value,
+		};
+
+		return prismaService.updateAppInfo(existingAppInfo.id, {
+			metadata: updatedMetadata,
 		});
 	},
 };

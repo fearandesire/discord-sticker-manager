@@ -8,25 +8,18 @@ import {
 	type Message,
 	type Sticker,
 } from 'discord.js';
+import { AppInfoService } from '../lib/services/app-info-service';
 import { commandMetricService } from '../services/command-metric-service';
 import { StickerService } from '../services/sticker-service';
 import { CommandName } from '../types/db-interface';
 import { processImage } from '../utils/image-processor';
 
-/**
- * Command to add a new sticker to the guild.
- * @extends {Command}
- */
 @ApplyOptions<Command.Options>({
 	description: 'Add a new sticker',
 	preconditions: ['CanManageStickers'],
 })
 export class AddStickerCommand extends Command {
 	private readonly commandName = CommandName.CREATE_STICKER;
-	/**
-	 * Registers the application command for adding a sticker.
-	 * @param {Command.Registry} registry - The command registry.
-	 */
 	public override registerApplicationCommands(registry: Command.Registry) {
 		registry.registerContextMenuCommand(
 			(builder) =>
@@ -126,7 +119,7 @@ export class AddStickerCommand extends Command {
 
 			await this.createCommandMetric(interaction);
 
-			const embed = this.createSuccessEmbed(newSticker.name);
+			const embed = await this.createSuccessEmbed(newSticker.name);
 
 			return interaction.reply({
 				embeds: [embed],
@@ -181,7 +174,7 @@ export class AddStickerCommand extends Command {
 
 			await this.createCommandMetric(interaction);
 
-			const embed = this.createSuccessEmbed(sticker.name);
+			const embed = await this.createSuccessEmbed(sticker.name);
 
 			return interaction.reply({
 				embeds: [embed],
@@ -239,17 +232,21 @@ export class AddStickerCommand extends Command {
 		);
 	}
 
-	private createSuccessEmbed(stickerName: string): EmbedBuilder {
+	private async createSuccessEmbed(stickerName: string): Promise<EmbedBuilder> {
+		const appInfo = await AppInfoService.getAppInfo();
+		const footer =
+			appInfo.metadata?.globalFooter || 'Developed by fenixforever';
 		return new EmbedBuilder()
 			.setColor('#00FF00')
 			.setTitle('Success')
 			.setDescription(
 				`✅ Sticker \`${stickerName}\` added to the server!\n\n🛠️ Next steps:\n• Edit: /editsticker ${stickerName}\n• Delete: /deletesticker ${stickerName}`,
 			)
-			.addFields({
-				name: 'Support Us',
-				value:
-					'Please consider voting for the bot on [top.gg](https://top.gg) and check out `/about` to learn more!',
-			});
+			.setFooter({ text: footer });
+		// .addFields({
+		// 	name: 'Support Us',
+		// 	value:
+		// 		'Please consider voting for the bot on [top.gg](https://top.gg) and check out `/about` to learn more!',
+		// });
 	}
 }

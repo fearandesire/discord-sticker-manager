@@ -43,6 +43,28 @@ export class AdminConfigCommand extends Command {
 									.setDescription('New value for the field')
 									.setRequired(true),
 							),
+					)
+					.addSubcommand((subcommand) =>
+						subcommand
+							.setName('update_metadata')
+							.setDescription('Update metadata field')
+							.addStringOption((option) =>
+								option
+									.setName('field')
+									.setDescription('Metadata field to update')
+									.setRequired(true)
+									.addChoices(
+										{ name: 'Top.gg', value: 'topgg' },
+										{ name: 'Website', value: 'website' },
+										{ name: 'Footer1', value: 'footer1' },
+									),
+							)
+							.addStringOption((option) =>
+								option
+									.setName('value')
+									.setDescription('New value for the metadata field')
+									.setRequired(true),
+							),
 					),
 			{ guildIds: ['777353407383339038'] },
 		);
@@ -58,6 +80,8 @@ export class AdminConfigCommand extends Command {
 				return this.viewAppInfo(interaction);
 			case 'update_app_info':
 				return this.updateAppInfo(interaction);
+			case 'update_metadata':
+				return this.updateMetadata(interaction);
 			default:
 				return interaction.reply({
 					content: 'Invalid subcommand',
@@ -90,6 +114,7 @@ export class AdminConfigCommand extends Command {
 
 	private createMetadataEmbed(appInfo: AppInfo) {
 		const embed = new EmbedBuilder().setTitle('Metadata');
+		console.log(appInfo.metadata);
 		if (appInfo.metadata && typeof appInfo.metadata === 'object') {
 			embed.addFields(
 				Object.entries(appInfo.metadata).map(([key, value]) => ({
@@ -125,6 +150,34 @@ export class AdminConfigCommand extends Command {
 			this.container.logger.error(error);
 			return interaction.reply({
 				content: 'An error occurred while updating app info',
+				ephemeral: true,
+			});
+		}
+	}
+
+	private async updateMetadata(
+		interaction: Command.ChatInputCommandInteraction,
+	) {
+		const field = interaction.options.getString('field', true);
+		const value = interaction.options.getString('value', true);
+
+		try {
+			const updatedAppInfo = await AppInfoService.updateMetadata(
+				field as keyof PrismaJson.AppInfoMetadata,
+				value,
+			);
+
+			const metadataEmbed = this.createMetadataEmbed(updatedAppInfo);
+
+			return interaction.reply({
+				content: `Successfully updated metadata field "${field}" to "${value}"`,
+				embeds: [metadataEmbed],
+				ephemeral: true,
+			});
+		} catch (error) {
+			this.container.logger.error(error);
+			return interaction.reply({
+				content: 'An error occurred while updating metadata',
 				ephemeral: true,
 			});
 		}
