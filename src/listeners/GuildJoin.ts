@@ -18,8 +18,7 @@ export class GuildJoinListener extends Listener<typeof Events.GuildCreate> {
 				memberCount: guild.memberCount,
 			};
 
-			const { guild: createdGuild, config } =
-				await prisma.upsertGuildWithConfig(guild.id, guildData);
+			await prisma.upsertGuildWithConfig(guild.id, guildData);
 
 			container.logger.info(
 				`Joined a new guild: ${guild.name} (ID: ${guild.id})`,
