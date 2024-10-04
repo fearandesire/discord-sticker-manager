@@ -21,7 +21,7 @@ class PrismaService {
 	 * @param {Prisma.GuildCreateInput} data - The data for creating a new guild.
 	 * @returns {Promise<Guild>} The created guild.
 	 */
-	async createGuild(data: Prisma.GuildCreateInput): Promise<Guild> {
+	async createGuild(data: Prisma.GuildCreateInput): Promise<void> {
 		try {
 			return await this.prisma.$transaction(async (tx) => {
 				const guild = await tx.guild.create({ data });
@@ -30,7 +30,6 @@ class PrismaService {
 						guild: { connect: { id: guild.id } },
 					},
 				});
-				return guild;
 			});
 		} catch (error) {
 			Logger.error(`Failed to create guild: ${error}`);
