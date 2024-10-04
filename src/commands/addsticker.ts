@@ -59,6 +59,8 @@ export class AddStickerCommand extends Command {
 	public override async contextMenuRun(
 		interaction: Command.ContextMenuCommandInteraction,
 	) {
+		await interaction.deferReply({ ephemeral: true });
+
 		const message = await interaction.channel?.messages.fetch(
 			interaction.targetId,
 		);
@@ -121,9 +123,8 @@ export class AddStickerCommand extends Command {
 
 			const embed = await this.createSuccessEmbed(newSticker.name);
 
-			return interaction.reply({
+			return interaction.editReply({
 				embeds: [embed],
-				ephemeral: true,
 			});
 		} catch (error) {
 			container.logger.debug('Error adding existing sticker:', error);
@@ -176,9 +177,8 @@ export class AddStickerCommand extends Command {
 
 			const embed = await this.createSuccessEmbed(sticker.name);
 
-			return interaction.reply({
+			return interaction.editReply({
 				embeds: [embed],
-				ephemeral: true,
 			});
 		} catch (error) {
 			container.logger.debug('Error processing the attachment:', error);
@@ -208,9 +208,8 @@ export class AddStickerCommand extends Command {
 			.setTitle('Error')
 			.setDescription(message);
 
-		return interaction.reply({
+		return interaction.editReply({
 			embeds: [embed],
-			ephemeral: true,
 		});
 	}
 
@@ -248,5 +247,20 @@ export class AddStickerCommand extends Command {
 		// 	value:
 		// 		'Please consider voting for the bot on [top.gg](https://top.gg) and check out `/about` to learn more!',
 		// });
+	}
+
+	public override async chatInputRun(
+		interaction: Command.ChatInputCommandInteraction,
+	) {
+		await interaction.deferReply({ ephemeral: true });
+
+		const attachment = interaction.options.getAttachment('image');
+		const name = interaction.options.getString('name', true);
+
+		if (!attachment) {
+			return this.replyWithError(interaction, 'No image attachment provided.');
+		}
+
+		return this.addAttachmentAsSticker(interaction, attachment, name);
 	}
 }

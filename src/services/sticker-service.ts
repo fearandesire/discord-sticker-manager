@@ -71,7 +71,9 @@ export class StickerService {
 			throw new Error("Image size exceeds our app's maximum limit of 50MB.");
 		}
 
-		const stickerName = this.getStickerName(attachmentName);
+		const stickerName = this.removeFileExtension(
+			this.getStickerName(attachmentName),
+		);
 		const config = StickerService.getStickerConfig(username, description, tag);
 
 		const sticker = await guild.stickers.create({
@@ -193,7 +195,9 @@ export class StickerService {
 			throw new Error("Sticker size exceeds our app's maximum limit of 50MB.");
 		}
 
-		const stickerName = this.getStickerName(existingSticker.name);
+		const stickerName = this.removeFileExtension(
+			this.getStickerName(existingSticker.name),
+		);
 		const config = StickerService.getStickerConfig(username, description, tag);
 
 		const newSticker = await guild.stickers.create({
@@ -205,5 +209,9 @@ export class StickerService {
 		});
 
 		return newSticker;
+	}
+
+	private removeFileExtension(name: string): string {
+		return name.replace(/\.[^/.]+$/, '');
 	}
 }

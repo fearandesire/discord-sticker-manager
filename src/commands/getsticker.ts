@@ -4,7 +4,7 @@ import { ApplicationCommandType, type Message } from 'discord.js';
 
 @ApplyOptions<Command.Options>({
 	description: 'Get the URL of a sticker from a message',
-	enabled: false, // Add this line to disable the command
+	enabled: false,
 })
 export class GetStickerCommand extends Command {
 	public override registerApplicationCommands(registry: Command.Registry) {
