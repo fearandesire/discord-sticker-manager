@@ -1,6 +1,7 @@
 import { ApplyOptions } from '@sapphire/decorators';
 import { Command } from '@sapphire/framework';
 import { EmbedBuilder } from 'discord.js';
+import { appDefaults, topggString } from '../lib/constants';
 import { prismaService } from '../lib/db/prisma-service';
 
 @ApplyOptions<Command.Options>({
@@ -26,7 +27,7 @@ export class UserCommand extends Command {
 				ephemeral: true,
 			});
 		}
-		const aboutDesc = `${appInfo.description}\n\n[GitHub](${appInfo.github})`;
+		const aboutDesc = `${appInfo.description}\n\n${topggString}\n\n[GitHub](${appInfo.github})`;
 		const embed = new EmbedBuilder()
 			.setTitle(`About ${appInfo.name}`)
 			.setDescription(aboutDesc)
@@ -34,7 +35,7 @@ export class UserCommand extends Command {
 				{ name: 'Developer', value: appInfo.author, inline: true },
 				{ name: 'Version', value: appInfo.version, inline: true },
 			)
-			.setColor('#0099ff')
+			.setColor(appDefaults.embedColors.default)
 			.setURL(appInfo.github);
 		return interaction.reply({ embeds: [embed] });
 	}

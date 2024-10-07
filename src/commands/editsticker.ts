@@ -1,6 +1,7 @@
 import { ApplyOptions } from '@sapphire/decorators';
 import { Command } from '@sapphire/framework';
-import { InteractionContextType } from 'discord.js';
+import { EmbedBuilder, InteractionContextType } from 'discord.js';
+import { appDefaults, topggString } from '../lib/constants';
 import { commandMetricService } from '../services/command-metric-service';
 import { StickerService } from '../services/sticker-service';
 import { CommandName } from '../types/db-interface';
@@ -61,10 +62,9 @@ export class EditStickerCommand extends Command {
 		}
 
 		const currentName = interaction.options.getString('current_name', true);
-		const newName = interaction.options.getString('new_name') || null;
-		const newDescription =
-			interaction.options.getString('new_description') || null;
-		const newTag = interaction.options.getString('new_tag') || null;
+		const newName = interaction.options.getString('new_name');
+		const newDescription = interaction.options.getString('new_description');
+		const newTag = interaction.options.getString('new_tag');
 
 		if (!newName && !newDescription && !newTag) {
 			await interaction.reply({
@@ -85,7 +85,6 @@ export class EditStickerCommand extends Command {
 				newTag,
 			);
 
-			// Create command metric
 			await commandMetricService.createCommandMetric(
 				interaction.guildId!,
 				interaction.user.id,
@@ -93,15 +92,22 @@ export class EditStickerCommand extends Command {
 				interaction.guild?.name,
 			);
 
-			// Prepare the response message
-			let responseContent = `Sticker "${currentName}" has been updated successfully.\n\nUpdated information:`;
-			if (newName) responseContent += `\n- New name: ${newName}`;
-			if (newDescription)
-				responseContent += `\n- New description: ${newDescription}`;
-			if (newTag) responseContent += `\n- New tag: ${newTag}`;
+			const updatedFields = [
+				newName && `Name: ${newName}`,
+				newDescription && `Description: ${newDescription}`,
+				newTag && `Tag: ${newTag}`,
+			].filter(Boolean);
+
+			const embed = new EmbedBuilder()
+				.setColor(appDefaults.embedColors.success)
+				.setTitle(`Sticker "${currentName}" Updated`)
+				.setDescription(
+					`The sticker has been updated successfully.\n\nUpdated information:\n${updatedFields.join('\n')}\n\n${topggString}`,
+				)
+				.setTimestamp();
 
 			await interaction.reply({
-				content: responseContent,
+				embeds: [embed],
 				ephemeral: true,
 			});
 		} catch (error) {

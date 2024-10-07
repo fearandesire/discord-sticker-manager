@@ -8,6 +8,7 @@ import {
 	type Message,
 	type Sticker,
 } from 'discord.js';
+import { topggString } from '../lib/constants';
 import { AppInfoService } from '../lib/services/app-info-service';
 import { commandMetricService } from '../services/command-metric-service';
 import { StickerService } from '../services/sticker-service';
@@ -239,7 +240,7 @@ export class AddStickerCommand extends Command {
 			.setColor('#00FF00')
 			.setTitle('Success')
 			.setDescription(
-				`✅ Sticker \`${stickerName}\` added to the server!\n\n🛠️ Next steps:\n• Edit: /editsticker ${stickerName}\n• Delete: /deletesticker ${stickerName}`,
+				`✅ Sticker \`${stickerName}\` added to the server!\n\n🛠️ Next steps:\n• Edit: /editsticker ${stickerName}\n• Delete: /deletesticker ${stickerName}\n\n${topggString}`,
 			)
 			.setFooter({ text: footer });
 		// .addFields({
