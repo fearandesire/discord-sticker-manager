@@ -1,7 +1,7 @@
 import { ApplyOptions } from '@sapphire/decorators';
 import { Command } from '@sapphire/framework';
 import { EmbedBuilder } from 'discord.js';
-import { appDefaults, topggString } from '../lib/constants';
+import { appDefaults, supportServerUrl, topggString } from '../lib/constants';
 import { prismaService } from '../lib/db/prisma-service';
 
 @ApplyOptions<Command.Options>({
@@ -27,7 +27,7 @@ export class UserCommand extends Command {
 				ephemeral: true,
 			});
 		}
-		const aboutDesc = `${appInfo.description}\n\n${topggString}\n\n[GitHub](${appInfo.github})`;
+		const aboutDesc = `${appInfo.description}\n\n${topggString}\n\n[Join the Support Server](${supportServerUrl})\n\n[GitHub](${appInfo.github})`;
 		const embed = new EmbedBuilder()
 			.setTitle(`About ${appInfo.name}`)
 			.setDescription(aboutDesc)

@@ -3,12 +3,13 @@ import { Command, container } from '@sapphire/framework';
 import {
 	ApplicationCommandType,
 	type Attachment,
+	DiscordAPIError,
 	EmbedBuilder,
 	InteractionContextType,
 	type Message,
 	type Sticker,
 } from 'discord.js';
-import { topggString } from '../lib/constants';
+import { appDefaults, topggString } from '../lib/constants';
 import { AppInfoService } from '../lib/services/app-info-service';
 import { commandMetricService } from '../services/command-metric-service';
 import { StickerService } from '../services/sticker-service';
@@ -183,6 +184,9 @@ export class AddStickerCommand extends Command {
 			});
 		} catch (error) {
 			container.logger.debug('Error processing the attachment:', error);
+			if (error instanceof DiscordAPIError) {
+				return this.replyWithError(interaction, error.message);
+			}
 			return this.replyWithError(
 				interaction,
 				error instanceof Error
@@ -205,8 +209,8 @@ export class AddStickerCommand extends Command {
 		message: string,
 	) {
 		const embed = new EmbedBuilder()
-			.setColor('#FF0000')
-			.setTitle('Error')
+			.setColor(appDefaults.embedColors.error)
+			.setTitle('Discord Error')
 			.setDescription(message);
 
 		return interaction.editReply({

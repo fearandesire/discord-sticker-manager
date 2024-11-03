@@ -17,12 +17,14 @@ const createColorMap = <T extends Record<string, string>>(
 
 export const appDefaults = {
 	embedColors: createColorMap({
-		default: '#0099ff',
-		error: '#ff0000',
+		default: '#bed6f3',
+		error: '#ad0000',
 		success: '#00ff00',
 		warning: '#ffff00',
 	}),
 };
+
+export const supportServerUrl = 'https://discord.gg/SWU9jVWGDe';
 
 export const topggUrl = 'https://top.gg/bot/1288305121909801061#reviews';
 
