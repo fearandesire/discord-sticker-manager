@@ -21,7 +21,7 @@ export class StickerService {
 	 * @static
 	 * @readonly
 	 */
-	private static readonly MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB in bytes
+	private static readonly MAX_FILE_SIZE = 100 * 1024 * 1024; // 100MB in bytes
 
 	/**
 	 * @summary The default 'tag' for a sticker.
