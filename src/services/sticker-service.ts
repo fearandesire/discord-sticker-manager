@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Guild, Sticker } from 'discord.js';
+import { processImage } from '../utils/image-processor';
 
 /**
  * @summary Service class for managing Discord stickers.
@@ -14,14 +15,6 @@ export class StickerService {
 	 * @readonly
 	 */
 	private static readonly MAX_NAME_LENGTH = 30; // Discord's limit for a sticker name
-
-	/**
-	 * The maximum file size we will allow for a sticker image.
-	 * @private
-	 * @static
-	 * @readonly
-	 */
-	private static readonly MAX_FILE_SIZE = 100 * 1024 * 1024; // 100MB in bytes
 
 	/**
 	 * @summary The default 'tag' for a sticker.
@@ -57,7 +50,6 @@ export class StickerService {
 	 * @param attachmentName - The name of the attachment.
 	 * @param username - The username of the user creating the sticker.
 	 * @returns A Promise that resolves to the created Sticker.
-	 * @throws Error if the image size exceeds the maximum limit.
 	 */
 	public async createSticker(
 		guild: Guild,
@@ -67,17 +59,14 @@ export class StickerService {
 		description?: string,
 		tag?: string,
 	): Promise<Sticker> {
-		if (imageBuffer.length > StickerService.MAX_FILE_SIZE) {
-			throw new Error("Image size exceeds our app's maximum limit of 50MB.");
-		}
-
+		const processedBuffer = await processImage(imageBuffer, 'image/png');
 		const stickerName = this.removeFileExtension(
 			this.getStickerName(attachmentName),
 		);
 		const config = StickerService.getStickerConfig(username, description, tag);
 
 		const sticker = await guild.stickers.create({
-			file: imageBuffer,
+			file: processedBuffer,
 			name: stickerName,
 			description: config.description,
 			reason: config.reason,
@@ -190,10 +179,7 @@ export class StickerService {
 		const stickerUrl = existingSticker.url;
 		const response = await fetch(stickerUrl);
 		const imageBuffer = Buffer.from(await response.arrayBuffer());
-
-		if (imageBuffer.length > StickerService.MAX_FILE_SIZE) {
-			throw new Error("Sticker size exceeds our app's maximum limit of 50MB.");
-		}
+		const processedBuffer = await processImage(imageBuffer, 'image/png');
 
 		const stickerName = this.removeFileExtension(
 			this.getStickerName(existingSticker.name),
@@ -201,7 +187,7 @@ export class StickerService {
 		const config = StickerService.getStickerConfig(username, description, tag);
 
 		const newSticker = await guild.stickers.create({
-			file: imageBuffer,
+			file: processedBuffer,
 			name: stickerName,
 			description: config.description,
 			reason: config.reason,
