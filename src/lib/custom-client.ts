@@ -1,11 +1,13 @@
 import type { PrismaClient } from '@prisma/client';
 import { LogLevel, SapphireClient, container } from '@sapphire/framework';
 import type { ClientOptions } from 'discord.js';
-import { GatewayIntentBits } from 'discord.js';
+import { ActivityType, GatewayIntentBits } from 'discord.js';
 import { createPrismaInstance } from './db';
 import { env } from './setup';
 
 export class CustomClient extends SapphireClient {
+	private statusUpdateInterval?: NodeJS.Timeout;
+
 	constructor(options?: ClientOptions) {
 		super({
 			defaultPrefix: '!',
@@ -26,10 +28,33 @@ export class CustomClient extends SapphireClient {
 		});
 	}
 
+	private async updateStatus() {
+		const guildCount = this.guilds.cache.size;
+		await this.user?.setActivity({
+			name: `✨ Managing Stickers for ${guildCount} servers`,
+			type: ActivityType.Custom,
+		});
+		this.logger.debug(`Updated status: Watching ${guildCount} servers`);
+	}
+
 	public async start() {
 		try {
 			this.logger.info('Initializing client');
 			await this.login(env.DISCORD_TOKEN);
+
+			// Initial status update
+			await this.updateStatus();
+
+			// Set up hourly status updates
+			this.statusUpdateInterval = setInterval(
+				() => {
+					this.updateStatus().catch((error) => {
+						this.logger.error('Failed to update status:', error);
+					});
+				},
+				60 * 60 * 1000,
+			); // 1 hour in milliseconds
+
 			this.logger.info('Client initialized and logged in');
 		} catch (error) {
 			this.logger.fatal(error);
@@ -48,6 +73,11 @@ export class CustomClient extends SapphireClient {
 	}
 
 	public override async destroy() {
+		// Clear the status update interval
+		if (this.statusUpdateInterval) {
+			clearInterval(this.statusUpdateInterval);
+		}
+
 		// Disconnect Prisma before destroying the client
 		await container.prisma.$disconnect();
 		this.logger.info('Disconnected from database');
