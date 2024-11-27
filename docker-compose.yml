@@ -1,5 +1,6 @@
 services:
-  sticker-manager:
+  sticker_manager:
+    container_name: discord-sticker-manager
     image: ghcr.io/fearandesire/discord-sticker-manager:latest
     build: 
       context: .
