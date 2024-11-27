@@ -279,10 +279,11 @@ export class AddStickerCommand extends Command {
 			| Command.ChatInputCommandInteraction,
 		message: string,
 	) {
+		const messageAppend = `❓ [Need help? Join the support server](${topggString})`;
 		const embed = new EmbedBuilder()
 			.setColor(appDefaults.embedColors.error)
 			.setTitle('Discord Error')
-			.setDescription(message);
+			.setDescription(`${message}\n\n${messageAppend}`);
 
 		return interaction.editReply({
 			embeds: [embed],
