@@ -71,6 +71,12 @@ export class AddStickerCommand extends Command {
 			return this.replyWithError(interaction, 'Unable to fetch the message.');
 		}
 
+		// Check for sticker URL in content
+		const stickerUrl = this.getStickerUrlFromContent(message.content);
+		if (stickerUrl) {
+			return this.addStickerFromUrl(interaction, stickerUrl);
+		}
+
 		const sticker = this.getFirstSticker(message);
 		if (sticker) {
 			return this.extractSticker(interaction, sticker);
@@ -85,6 +91,71 @@ export class AddStickerCommand extends Command {
 			interaction,
 			'No sticker or attachment found in the message.',
 		);
+	}
+
+	/**
+	 * Extracts sticker URL from message content if present
+	 * @param content The message content to check
+	 * @returns The sticker URL if found, null otherwise
+	 */
+	private getStickerUrlFromContent(content: string): string | null {
+		if (content.includes('/stickers/') && content.startsWith('https://')) {
+			return content.trim();
+		}
+		return null;
+	}
+
+	/**
+	 * Adds a sticker from a direct URL
+	 * @param interaction The command interaction
+	 * @param url The URL of the sticker
+	 */
+	private async addStickerFromUrl(
+		interaction: Command.ContextMenuCommandInteraction,
+		url: string,
+	) {
+		try {
+			const response = await fetch(url);
+			const contentType = response.headers.get('content-type') || '';
+			const buffer = await response.arrayBuffer();
+
+			// Extract filename from URL
+			const urlParts = url.split('/');
+			const fileName = urlParts[urlParts.length - 1].split('?')[0];
+
+			const processedBuffer = await processImage(buffer, contentType);
+			const guild = interaction.guild;
+
+			if (!guild) {
+				return this.replyWithError(interaction, 'Unable to fetch the guild.');
+			}
+
+			const stickerService = new StickerService();
+			const sticker = await stickerService.createSticker(
+				guild,
+				Buffer.from(processedBuffer),
+				fileName,
+				interaction.user.username,
+			);
+
+			container.logger.debug('URL sticker creation completed');
+
+			await this.createCommandMetric(interaction);
+
+			const embed = await this.createSuccessEmbed(sticker.name);
+
+			return interaction.editReply({
+				embeds: [embed],
+			});
+		} catch (error) {
+			container.logger.debug('Error processing the sticker URL:', error);
+			return this.replyWithError(
+				interaction,
+				error instanceof Error
+					? error.message
+					: 'An error occurred while processing the sticker URL.',
+			);
+		}
 	}
 
 	/**
