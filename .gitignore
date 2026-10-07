@@ -127,3 +127,5 @@ fabric.properties
 prisma/docs
 prisma/dbml
 prisma/ERD.svg
+# Claude Code local overrides
+.claude/settings.local.json
