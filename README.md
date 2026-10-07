@@ -1,38 +1,55 @@
 # Discord Sticker Manager
 
-This will be a extremely simple Discord App that will allow users to save images as stickers to their server.
+A Discord bot that saves images as server stickers. Right-click a message with an image, or run `/addsticker`, and the image is resized and added to the server's sticker list.
 
-## Features
+[Support server](https://discord.gg/SWU9jVWGDe) · [top.gg](https://top.gg/bot/1288305121909801061)
 
-### MVP
+## Commands
 
-- Right Click Context Menu on a message that has an image will have an option to "Save to Stickers".
-- Command based optin to provide the image URL and specify a name and tags for the sticker
+| Command | What it does |
+| --- | --- |
+| **Add as a sticker** (message context menu) | Turns an image attachment or sticker link in a message into a sticker |
+| `/addsticker` | Adds a sticker from an uploaded image |
+| `/editsticker` | Changes a sticker's name, description, or tag emoji |
+| `/deletesticker` | Removes a sticker |
+| `/getsticker` | Gets the image URL of a sticker in a message |
+| `/config` | Sets the server's logs channel |
+| `/about`, `/ping` | Bot info and latency |
 
-### Long Term Features
-
-- Add stickers from other servers with the bot
-  - Store common memes
-  - 'Popular stickers' category
-
-## Considerations
-
-- Limiting the max size for stickkers
-  - We already have a max file size for Discord, but we don't want our app's servers to be overloaded
-- Unified error handling
-- Letting the user provide a name and tags for the sticker
-- Logging
-- Premium features
+Sticker commands require the **Manage Expressions** permission. The attachment's file name becomes the sticker name unless it exceeds Discord's limit, in which case a random name is generated.
 
 ## Development
 
-We are using the attachment's name as the sticker name, unless it's longer than the max allowed length for a sticker name.
-In that event, we generate a random name.
-Users are able to change the name and tags of a sticker with editsticker
+Requires Node 18+, pnpm (version pinned in `package.json`), and Postgres.
 
+```bash
+cp .env.example .env        # fill in token, owners, database URLs
+pnpm install
+pnpm prisma:gen             # required before the first build
+pnpm prisma:deploy          # apply migrations
+pnpm dev                    # build and start
+```
 
-## Premium Features Planning
-- Hard-Limit amount of stickers to be added via the app
-- 'Steal' stickers (right click context menu works on other stickers)
-- Edit & Delete Stickers ? Maybe set a hard per-month limit
-- User Installable app - send stickers to a specified server, use in DMs, etc.
+Before pushing, run `pnpm build` and `pnpm biome:check:ci`; CI runs the same checks.
+
+### Docker
+
+```bash
+pnpm docker:build
+docker compose up -d        # reads .env
+```
+
+## Working with AI agents
+
+Agent instructions live in [`AGENTS.md`](AGENTS.md) (`CLAUDE.md` imports it). Claude Code cloud sessions install dependencies automatically through `.claude/hooks/session-start.sh`.
+
+## Roadmap
+
+- Add stickers from other servers ("steal" via context menu on a sticker)
+- Shared library of common or popular stickers
+- User-installable app: send stickers to a chosen server, use in DMs
+- Premium tier: higher sticker limits, monthly edit and delete quotas
+
+## License
+
+MIT

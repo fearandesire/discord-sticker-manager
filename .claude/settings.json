@@ -1,0 +1,27 @@
+{
+	"$schema": "https://json.schemastore.org/claude-code-settings.json",
+	"permissions": {
+		"allow": [
+			"Bash(pnpm install)",
+			"Bash(pnpm build)",
+			"Bash(pnpm biome:check)",
+			"Bash(pnpm biome:check:ci)",
+			"Bash(pnpm biome:lint)",
+			"Bash(pnpm prisma:gen)",
+			"Bash(pnpm prisma:format)"
+		],
+		"deny": ["Read(./.env)", "Read(./.env.*)"]
+	},
+	"hooks": {
+		"SessionStart": [
+			{
+				"hooks": [
+					{
+						"type": "command",
+						"command": "$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.sh"
+					}
+				]
+			}
+		]
+	}
+}
