@@ -48,9 +48,24 @@ Sapphire loads pieces by folder (`.sapphirerc.yml`), so placement is behaviour:
 
 ## Known drift (do not copy)
 
-- `Dockerfile` has a `HEALTHCHECK` on `:3055/health`, but the bot serves no HTTP. Treat it as broken, not as an endpoint to keep alive.
 - `src/types/env.d.ts` lags the zod schema; the schema wins.
 - `src/utils/metrics-utils.md` is unwired TypeScript saved as Markdown, a draft of the active-users rollup.
+
+## Atlas deploy
+
+Production on Atlas is one Node process under Devbox process-compose, started at boot by `deploy/sticker-manager.service`. The checkout is `/srv/discord-sticker-manager`. The unit runs as `fenix` and calls `/usr/local/bin/devbox`. There is no Docker on Atlas. Railway is fallback documentation only.
+
+Update:
+
+```bash
+ssh atlas 'cd /srv/discord-sticker-manager && devbox run deploy'
+```
+
+Logs are `logs/bot.log` in the checkout (`devbox services attach` while the stack is up). `logs/` is created by the `setup` and `deploy` scripts and by `ExecStartPre` before process-compose opens the log.
+
+One instance only. A second process with the same Discord token answers every command. Stop the running process before starting another.
+
+Postgres is the existing Supabase database (schema `stickermanager`). `DATABASE_URL` is the pooler and `DIRECT_URL` is the direct connection; they are not the same URL. Do not start a Devbox Postgres for this bot. `.devbox/` is runtime state; do not `git clean -fdx` in the checkout.
 
 ## Git and PRs
 

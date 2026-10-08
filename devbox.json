@@ -1,0 +1,20 @@
+{
+	"packages": {
+		"nodejs": "22",
+		"pnpm": "9",
+		"glibcLocales": {
+			"version": "latest",
+			"platforms": ["x86_64-linux", "aarch64-linux"]
+		}
+	},
+	"env": {
+		"NODE_ENV": "production",
+		"PUPPETEER_SKIP_DOWNLOAD": "1"
+	},
+	"shell": {
+		"scripts": {
+			"setup": "pnpm install --frozen-lockfile && pnpm prisma:gen && pnpm build && mkdir -p logs",
+			"deploy": "git pull --ff-only && pnpm install --frozen-lockfile && pnpm prisma:gen && pnpm build && mkdir -p logs && devbox services restart bot"
+		}
+	}
+}
