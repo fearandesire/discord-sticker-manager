@@ -61,6 +61,8 @@ Update:
 ssh atlas 'cd /srv/discord-sticker-manager && devbox run deploy'
 ```
 
+`devbox.json` sets `NODE_ENV=production`. The `setup` and `deploy` scripts install with `NODE_ENV=development` for that one command so pnpm still installs `typescript` and `tsc` can build. The bot process itself stays on `NODE_ENV=production`.
+
 Logs are `logs/bot.log` in the checkout (`devbox services attach` while the stack is up). `logs/` is created by the `setup` and `deploy` scripts and by `ExecStartPre` before process-compose opens the log.
 
 One instance only. A second process with the same Discord token answers every command. Stop the running process before starting another.

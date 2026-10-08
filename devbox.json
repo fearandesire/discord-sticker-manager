@@ -13,8 +13,8 @@
 	},
 	"shell": {
 		"scripts": {
-			"setup": "pnpm install --frozen-lockfile && pnpm prisma:gen && pnpm build && mkdir -p logs",
-			"deploy": "git pull --ff-only && pnpm install --frozen-lockfile && pnpm prisma:gen && pnpm build && mkdir -p logs && devbox services restart bot"
+			"setup": "env NODE_ENV=development pnpm install --frozen-lockfile && pnpm prisma:gen && pnpm build && mkdir -p logs",
+			"deploy": "git pull --ff-only && env NODE_ENV=development pnpm install --frozen-lockfile && pnpm prisma:gen && pnpm build && mkdir -p logs && devbox services restart bot"
 		}
 	}
 }
