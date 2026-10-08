@@ -1,0 +1,12 @@
+version: "0.5"
+processes:
+  bot:
+    command: "mkdir -p logs && pnpm prisma:deploy && exec node dist/index.js"
+    availability:
+      restart: on_failure
+      backoff_seconds: 5
+      max_restarts: 10
+    shutdown:
+      signal: 15
+      timeout_seconds: 20
+    log_location: ./logs/bot.log

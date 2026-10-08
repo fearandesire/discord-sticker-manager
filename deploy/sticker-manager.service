@@ -1,0 +1,16 @@
+[Unit]
+Description=Sticker Manager (devbox services)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=fenix
+WorkingDirectory=/srv/discord-sticker-manager
+ExecStartPre=/bin/mkdir -p /srv/discord-sticker-manager/logs
+ExecStart=/usr/local/bin/devbox services up -b
+ExecStop=/usr/local/bin/devbox services stop
+
+[Install]
+WantedBy=multi-user.target

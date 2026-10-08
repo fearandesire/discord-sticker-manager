@@ -7,6 +7,7 @@ import { env } from './setup';
 
 export class CustomClient extends SapphireClient {
 	private statusUpdateInterval?: NodeJS.Timeout;
+	private shuttingDown = false;
 
 	constructor(options?: ClientOptions) {
 		super({
@@ -73,14 +74,24 @@ export class CustomClient extends SapphireClient {
 	}
 
 	public override async destroy() {
+		if (this.shuttingDown) {
+			return;
+		}
+		this.shuttingDown = true;
+
 		// Clear the status update interval
 		if (this.statusUpdateInterval) {
 			clearInterval(this.statusUpdateInterval);
+			this.statusUpdateInterval = undefined;
 		}
 
-		// Disconnect Prisma before destroying the client
-		await container.prisma.$disconnect();
-		this.logger.info('Disconnected from database');
+		// Login assigns container.prisma. A signal before that must still
+		// close the gateway instead of throwing on a missing client.
+		const prisma = container.prisma;
+		if (prisma) {
+			await prisma.$disconnect();
+			this.logger.info('Disconnected from database');
+		}
 
 		return super.destroy();
 	}

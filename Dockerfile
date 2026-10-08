@@ -1,5 +1,5 @@
 # Stage 1: Build
-FROM node:18-alpine AS builder
+FROM node:22-alpine AS builder
 
 # Install pnpm
 RUN npm install -g pnpm
@@ -24,10 +24,10 @@ COPY . .
 RUN pnpm run build
 
 # Stage 2: Production
-FROM node:18-alpine
+FROM node:22-alpine
 
-# Install pnpm and curl
-RUN npm install -g pnpm && apk add --no-cache curl
+# Install pnpm
+RUN npm install -g pnpm
 
 # Set working directory
 WORKDIR /app
@@ -49,14 +49,7 @@ COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/node_modules/@prisma ./node_modules/@prisma
 
 # Set environment variables
-ENV NODE_ENV production
-
-# Expose the port the app runs on
-EXPOSE 3055
-
-# Add health check
-HEALTHCHECK --interval=30s --timeout=30s --start-period=5s --retries=3 \
-  CMD curl -f http://localhost:3055/health || exit 1
+ENV NODE_ENV=production
 
 # Start the application
 CMD ["node", "dist/index.js"]
