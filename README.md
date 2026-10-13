@@ -53,3 +53,7 @@ Agent instructions live in [`AGENTS.md`](AGENTS.md) (`CLAUDE.md` imports it). Cl
 ## License
 
 MIT
+
+## Discord intent compatibility
+
+No Members or Message Content intents are requested. `/addsticker` uploads and the Add as a sticker message menu remain supported using the selected `targetMessage`. Manage Guild Expressions checks still apply. `/ping` remains available. `!ping` only works where Discord supplies message content, such as DMs or messages mentioning the bot; use `/ping` for plain guild commands.

@@ -1,11 +1,12 @@
 import { AllFlowsPrecondition } from '@sapphire/framework';
 import type {
+	APIInteractionGuildMember,
 	ChatInputCommandInteraction,
 	ContextMenuCommandInteraction,
 	GuildMember,
 	Message,
 } from 'discord.js';
-import { PermissionFlagsBits } from 'discord.js';
+import { PermissionFlagsBits, PermissionsBitField } from 'discord.js';
 
 export class CanManageStickersCondition extends AllFlowsPrecondition {
 	public override async messageRun(message: Message) {
@@ -13,18 +14,23 @@ export class CanManageStickersCondition extends AllFlowsPrecondition {
 	}
 
 	public override async chatInputRun(interaction: ChatInputCommandInteraction) {
-		return this.checkPermissions(interaction.member as GuildMember);
+		return this.checkPermissions(interaction.member);
 	}
 
 	public override async contextMenuRun(
 		interaction: ContextMenuCommandInteraction,
 	) {
-		return this.checkPermissions(interaction.member as GuildMember);
+		return this.checkPermissions(interaction.member);
 	}
 
-	private async checkPermissions(member: GuildMember | null) {
-		console.log('Executing Precondition: CanManageStickers');
-		if (member?.permissions.has(PermissionFlagsBits.ManageGuildExpressions)) {
+	private async checkPermissions(
+		member: GuildMember | APIInteractionGuildMember | null,
+	) {
+		const permissions =
+			typeof member?.permissions === 'string'
+				? new PermissionsBitField(BigInt(member.permissions))
+				: member?.permissions;
+		if (permissions?.has(PermissionFlagsBits.ManageGuildExpressions)) {
 			return this.ok();
 		}
 

@@ -63,9 +63,9 @@ export class AddStickerCommand extends Command {
 	) {
 		await interaction.deferReply({ ephemeral: true });
 
-		const message = await interaction.channel?.messages.fetch(
-			interaction.targetId,
-		);
+		const message = interaction.isMessageContextMenuCommand()
+			? interaction.targetMessage
+			: null;
 
 		if (!message) {
 			return this.replyWithError(interaction, 'Unable to fetch the message.');
