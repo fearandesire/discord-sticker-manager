@@ -8,14 +8,15 @@ A Discord bot that turns images into server stickers. TypeScript on the [Sapphir
 
 ## Verify before you finish
 
-Run these after any change; both must pass (CI runs the same pair):
+Run these after any change; all must pass (CI runs the same checks):
 
 ```bash
 pnpm build            # tsc, extra-strict Sapphire config
 pnpm biome:check:ci   # lint + format check
+pnpm test             # offline interaction/intent regression tests (after build)
 ```
 
-`pnpm biome:check` auto-fixes lint and format. There is no test suite yet; when adding one, add its command here and to `.github/workflows/ci.yml`.
+`pnpm biome:check` auto-fixes lint and format. Offline regression tests use Node's built-in test runner in `tests/`; CI builds the compiled source before running them.
 
 ## Setup gotchas
 

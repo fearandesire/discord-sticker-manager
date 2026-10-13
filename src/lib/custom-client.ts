@@ -18,8 +18,6 @@ export class CustomClient extends SapphireClient {
 				GatewayIntentBits.DirectMessages,
 				GatewayIntentBits.GuildMessages,
 				GatewayIntentBits.Guilds,
-				GatewayIntentBits.MessageContent,
-				GatewayIntentBits.GuildMembers,
 			],
 			loadMessageCommandListeners: true,
 			logger: {
