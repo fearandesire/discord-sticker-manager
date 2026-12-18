@@ -1,5 +1,7 @@
 # Sticker Manager
 
+[![Servers](https://img.shields.io/badge/servers-89-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.com/oauth2/authorize?client_id=1288305121909801061&permissions=1073859584&scope=bot%20applications.commands)
+
 A Discord bot that turns images into server stickers. Right-click a message with an image and pick **Add as a sticker**, or run `/addsticker` and upload one. The bot converts the image to PNG, compresses it under Discord's 500 KB limit, and adds it to the server's sticker list.
 
 [Add to your server](https://discord.com/oauth2/authorize?client_id=1288305121909801061&permissions=1073859584&scope=bot%20applications.commands) · [top.gg](https://top.gg/bot/1288305121909801061) · [Support server](https://discord.gg/Ex8bV4bSm) · [Website](https://charyon.com/bots/sticker-manager)
