@@ -24,7 +24,7 @@ export const AppInfoService = {
 			version: '1.0.0',
 			description: 'A simple Discord app to manage stickers in your server',
 			author: 'fenixforever',
-			license: 'MIT',
+			license: 'AGPL-3.0-or-later',
 			github: 'https://github.com/fearandesire',
 			metadata: {
 				topgg: '',

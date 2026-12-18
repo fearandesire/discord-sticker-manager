@@ -74,7 +74,7 @@ Postgres is the existing Supabase database (schema `stickermanager`). `DATABASE_
 
 - Branch from `main`; open PRs against `main`. Agent branches use the `claude/` (or tool-equivalent) prefix.
 - Conventional commit subjects, matching history: `feat:`, `fix:`, `refactor:`, `chore:`, `docs:`.
-- Open PRs ready, never as drafts. The agent that opened the PR merges it (squash, `gh pr merge --squash --match-head-commit <head>`) once CI is green on the latest commit. No `--admin`, force-push or bypass.
+- Open PRs ready, never as drafts. The agent that opened the PR merges it (merge commit, `gh pr merge --merge --match-head-commit <head>`) once CI is green on the latest commit. No `--admin`, force-push or bypass.
 
 ## References
 
