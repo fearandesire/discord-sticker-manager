@@ -3,7 +3,7 @@
 	"version": "1.0.1",
 	"main": "dist/index.js",
 	"author": "fearandesire",
-	"license": "MIT",
+	"license": "AGPL-3.0-or-later",
 	"type": "module",
 	"dependencies": {
 		"@prisma/client": "^6.19.3",
