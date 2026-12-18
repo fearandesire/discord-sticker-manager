@@ -20,7 +20,7 @@ export const appDefaults = {
 	}),
 };
 
-export const supportServerUrl = 'https://discord.gg/SWU9jVWGDe';
+export const supportServerUrl = 'https://discord.gg/Ex8bV4bSm';
 
 export const topggUrl = 'https://top.gg/bot/1288305121909801061#reviews';
 
