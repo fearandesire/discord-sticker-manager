@@ -1,8 +1,8 @@
 import type { AppInfo } from '@prisma/client';
 import { ApplyOptions } from '@sapphire/decorators';
 import { Command } from '@sapphire/framework';
-import { EmbedBuilder } from 'discord.js';
-import { AppInfoService } from '../lib/services/app-info-service';
+import { EmbedBuilder, MessageFlags } from 'discord.js';
+import { AppInfoService } from '../lib/services/app-info-service.js';
 
 @ApplyOptions<Command.Options>({
 	description: 'Admin configuration command',
@@ -85,7 +85,7 @@ export class AdminConfigCommand extends Command {
 			default:
 				return interaction.reply({
 					content: 'Invalid subcommand',
-					ephemeral: true,
+					flags: MessageFlags.Ephemeral,
 				});
 		}
 	}
@@ -108,7 +108,7 @@ export class AdminConfigCommand extends Command {
 
 		return interaction.reply({
 			embeds: [embed, metadataEmbed],
-			ephemeral: true,
+			flags: MessageFlags.Ephemeral,
 		});
 	}
 
@@ -144,13 +144,13 @@ export class AdminConfigCommand extends Command {
 
 			return interaction.reply({
 				content: `Successfully updated ${String(field)} to "${value}"`,
-				ephemeral: true,
+				flags: MessageFlags.Ephemeral,
 			});
 		} catch (error) {
 			this.container.logger.error(error);
 			return interaction.reply({
 				content: 'An error occurred while updating app info',
-				ephemeral: true,
+				flags: MessageFlags.Ephemeral,
 			});
 		}
 	}
@@ -172,13 +172,13 @@ export class AdminConfigCommand extends Command {
 			return interaction.reply({
 				content: `Successfully updated metadata field "${field}" to "${value}"`,
 				embeds: [metadataEmbed],
-				ephemeral: true,
+				flags: MessageFlags.Ephemeral,
 			});
 		} catch (error) {
 			this.container.logger.error(error);
 			return interaction.reply({
 				content: 'An error occurred while updating metadata',
-				ephemeral: true,
+				flags: MessageFlags.Ephemeral,
 			});
 		}
 	}

@@ -1,9 +1,9 @@
 import type { PrismaClient } from '@prisma/client';
-import { LogLevel, SapphireClient, container } from '@sapphire/framework';
+import { container, LogLevel, SapphireClient } from '@sapphire/framework';
 import type { ClientOptions } from 'discord.js';
 import { ActivityType, GatewayIntentBits } from 'discord.js';
-import { createPrismaInstance } from './db';
-import { env } from './setup';
+import { createPrismaInstance } from './db/index.js';
+import { env } from './setup.js';
 
 export class CustomClient extends SapphireClient {
 	private statusUpdateInterval?: NodeJS.Timeout;

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Guild, Sticker } from 'discord.js';
-import { processImage } from '../utils/image-processor';
+import { processImage } from '../utils/image-processor.js';
 
 /**
  * @summary Service class for managing Discord stickers.

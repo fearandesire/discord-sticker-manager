@@ -56,10 +56,12 @@ export class UserCommand extends Command {
 			interactionOrMessage instanceof Message
 				? // @ts-ignore
 					await interactionOrMessage.channel.send({ content: 'Ping?' })
-				: await interactionOrMessage.reply({
-						content: 'Ping?',
-						fetchReply: true,
-					});
+				: (
+						await interactionOrMessage.reply({
+							content: 'Ping?',
+							withResponse: true,
+						})
+					).resource?.message;
 
 		const content = `Pong! Bot Latency ${Math.round(this.container.client.ws.ping)}ms. API Latency ${
 			pingMessage.createdTimestamp - interactionOrMessage.createdTimestamp

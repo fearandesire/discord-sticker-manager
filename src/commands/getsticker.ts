@@ -1,6 +1,6 @@
 import { ApplyOptions } from '@sapphire/decorators';
 import { Command } from '@sapphire/framework';
-import { ApplicationCommandType, type Message } from 'discord.js';
+import { ApplicationCommandType, type Message, MessageFlags } from 'discord.js';
 
 @ApplyOptions<Command.Options>({
 	description: 'Get the URL of a sticker from a message',
@@ -22,7 +22,7 @@ export class GetStickerCommand extends Command {
 		if (!interaction.isMessageContextMenuCommand()) {
 			return interaction.reply({
 				content: 'This command can only be used on messages.',
-				ephemeral: true,
+				flags: MessageFlags.Ephemeral,
 			});
 		}
 
@@ -32,7 +32,7 @@ export class GetStickerCommand extends Command {
 		if (message.stickers.size === 0) {
 			return interaction.reply({
 				content: 'This message does not contain any stickers.',
-				ephemeral: true,
+				flags: MessageFlags.Ephemeral,
 			});
 		}
 
@@ -42,14 +42,14 @@ export class GetStickerCommand extends Command {
 		if (!sticker) {
 			return interaction.reply({
 				content: 'Failed to retrieve the sticker.',
-				ephemeral: true,
+				flags: MessageFlags.Ephemeral,
 			});
 		}
 
 		// Respond with the sticker URL
 		return interaction.reply({
 			content: `Sticker URL: ${sticker.url}`,
-			ephemeral: true,
+			flags: MessageFlags.Ephemeral,
 		});
 	}
 }

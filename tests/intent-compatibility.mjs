@@ -1,36 +1,42 @@
-const assert = require('node:assert/strict');
-const { test } = require('node:test');
-const Module = require('node:module');
-const {
-	Collection,
-	PermissionFlagsBits,
-	GatewayIntentBits,
-} = require('discord.js');
-const originalLoad = Module._load;
-Module._load = function (request, parent, isMain) {
-	if (request.endsWith('app-info-service')) return { AppInfoService: {} };
-	if (request.endsWith('command-metric-service'))
-		return { commandMetricService: {} };
-	if (request.endsWith('sticker-service')) return { StickerService: class {} };
-	if (request.endsWith('image-processor'))
-		return { processImage: async () => {} };
-	if (request === '../lib/constants')
-		return { appDefaults: { embedColors: { error: 1 } }, topggString: '' };
-	if (request === './setup') return { env: {} };
-	if (request === './db')
-		return {
-			createPrismaInstance: () => {
-				throw new Error('No live database in tests');
-			},
-		};
-	return originalLoad.call(this, request, parent, isMain);
-};
-const { AddStickerCommand } = require('../dist/commands/addsticker.js');
-const {
-	CanManageStickersCondition,
-} = require('../dist/preconditions/CanManageStickers.js');
-const { CustomClient } = require('../dist/lib/custom-client.js');
-Module._load = originalLoad;
+import assert from 'node:assert/strict';
+import { mock, test } from 'node:test';
+import { Collection, GatewayIntentBits, PermissionFlagsBits } from 'discord.js';
+
+mock.module('../dist/lib/services/app-info-service.js', {
+	exports: { AppInfoService: {} },
+});
+mock.module('../dist/services/command-metric-service.js', {
+	exports: { commandMetricService: {} },
+});
+mock.module('../dist/services/sticker-service.js', {
+	exports: { StickerService: class {} },
+});
+mock.module('../dist/utils/image-processor.js', {
+	exports: { processImage: async () => Buffer.alloc(0) },
+});
+mock.module('../dist/lib/constants.js', {
+	exports: {
+		appDefaults: { embedColors: { error: 1 } },
+		topggString: '',
+	},
+});
+mock.module('../dist/lib/setup.js', {
+	exports: { env: {} },
+});
+mock.module('../dist/lib/db/index.js', {
+	exports: {
+		createPrismaInstance: () => {
+			throw new Error('No live database in tests');
+		},
+	},
+});
+
+const { AddStickerCommand } = await import('../dist/commands/addsticker.js');
+const { CanManageStickersCondition } = await import(
+	'../dist/preconditions/CanManageStickers.js'
+);
+const { CustomClient } = await import('../dist/lib/custom-client.js');
+
 test('context menu uses selected attachment without fetching restricted message content', async () => {
 	const command = Object.create(AddStickerCommand.prototype);
 	const attachment = { url: 'https://example.invalid/image.png' };
@@ -56,6 +62,7 @@ test('context menu uses selected attachment without fetching restricted message 
 	};
 	assert.equal(await command.contextMenuRun(interaction), 'attachment');
 });
+
 test('selected sticker URL content remains available to context menu flow', async () => {
 	const command = Object.create(AddStickerCommand.prototype);
 	command.addStickerFromUrl = async (_interaction, url) => url;
@@ -69,6 +76,7 @@ test('selected sticker URL content remains available to context menu flow', asyn
 		interaction.targetMessage.content,
 	);
 });
+
 test('permissions check raw interaction permissions and deny absent access', async () => {
 	const condition = Object.create(CanManageStickersCondition.prototype);
 	condition.ok = () => true;
@@ -87,6 +95,7 @@ test('permissions check raw interaction permissions and deny absent access', asy
 	);
 	assert.equal(await condition.contextMenuRun({ member: null }), false);
 });
+
 test('client connects without privileged intents and keeps available prefix ping compatibility', async () => {
 	const client = new CustomClient();
 	assert.equal(

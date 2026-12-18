@@ -5,7 +5,7 @@ import type {
 	Message,
 	Snowflake,
 } from 'discord.js';
-import { env } from '../lib/setup';
+import { env } from '../lib/setup.js';
 
 const OWNERS = env.OWNERS;
 

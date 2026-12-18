@@ -1,8 +1,12 @@
 import { ApplyOptions } from '@sapphire/decorators';
 import { Command } from '@sapphire/framework';
-import { EmbedBuilder } from 'discord.js';
-import { appDefaults, supportServerUrl, topggString } from '../lib/constants';
-import { prismaService } from '../lib/db/prisma-service';
+import { EmbedBuilder, MessageFlags } from 'discord.js';
+import {
+	appDefaults,
+	supportServerUrl,
+	topggString,
+} from '../lib/constants.js';
+import { prismaService } from '../lib/db/prisma-service.js';
 
 @ApplyOptions<Command.Options>({
 	description: 'Information about Sticker Manager',
@@ -24,7 +28,7 @@ export class UserCommand extends Command {
 		if (!appInfo) {
 			return interaction.reply({
 				content: 'Unable to retrieve application information.',
-				ephemeral: true,
+				flags: MessageFlags.Ephemeral,
 			});
 		}
 		const aboutDesc = `${appInfo.description}\n\n${topggString}\n\n[Join the Support Server](${supportServerUrl})\n\n[GitHub](${appInfo.github})`;

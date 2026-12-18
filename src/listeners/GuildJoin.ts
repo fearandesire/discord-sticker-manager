@@ -1,8 +1,7 @@
 import { ApplyOptions } from '@sapphire/decorators';
-import { Listener, type ListenerOptions } from '@sapphire/framework';
-import { container } from '@sapphire/framework';
+import { container, Listener, type ListenerOptions } from '@sapphire/framework';
 import type { Events, Guild } from 'discord.js';
-import { prismaService } from '../lib/db/prisma-service';
+import { prismaService } from '../lib/db/prisma-service.js';
 
 @ApplyOptions<ListenerOptions>({
 	event: 'guildCreate',

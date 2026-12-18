@@ -12,12 +12,14 @@ const DISCORD_MAX_STICKER_SIZE = 500 * 1024;
  * @returns A buffer containing the processed and compressed image
  */
 export async function processImage(
-	attachmentBuffer: ArrayBuffer,
+	attachmentBuffer: ArrayBufferLike | Buffer,
 	contentType: string,
 ): Promise<Buffer> {
 	let quality = 100;
 	let outputBuffer: Buffer;
-	const inputBuffer = Buffer.from(attachmentBuffer);
+	const inputBuffer = Buffer.isBuffer(attachmentBuffer)
+		? attachmentBuffer
+		: Buffer.from(attachmentBuffer);
 
 	// Convert to PNG if not already
 	const sharpInstance = sharp(inputBuffer);

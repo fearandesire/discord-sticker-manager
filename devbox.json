@@ -1,15 +1,14 @@
 {
 	"packages": {
-		"nodejs": "22",
-		"pnpm": "9",
+		"nodejs": "24",
+		"pnpm": "10",
 		"glibcLocales": {
 			"version": "latest",
 			"platforms": ["x86_64-linux", "aarch64-linux"]
 		}
 	},
 	"env": {
-		"NODE_ENV": "production",
-		"PUPPETEER_SKIP_DOWNLOAD": "1"
+		"NODE_ENV": "production"
 	},
 	"shell": {
 		"scripts": {

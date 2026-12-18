@@ -36,7 +36,7 @@ export class UserEvent extends Listener {
 		const pad = ' '.repeat(7);
 
 		console.log(
-			String.raw`
+			`
 ${line01} ${pad}${blc('1.0.0')}
 ${line02} ${pad}[${success}] Gateway
 ${line03}${dev ? ` ${pad}${blc('<')}${llc('/')}${blc('>')} ${llc('DEVELOPMENT MODE')}` : ''}
