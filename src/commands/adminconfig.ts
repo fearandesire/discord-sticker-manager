@@ -1,11 +1,12 @@
 import type { AppInfo } from '@prisma/client';
 import { ApplyOptions } from '@sapphire/decorators';
 import { Command } from '@sapphire/framework';
-import { EmbedBuilder, MessageFlags } from 'discord.js';
+import { EmbedBuilder, MessageFlags, PermissionFlagsBits } from 'discord.js';
 import { AppInfoService } from '../lib/services/app-info-service.js';
 
 @ApplyOptions<Command.Options>({
 	description: 'Admin configuration command',
+	preconditions: ['OwnerOnly'],
 })
 export class AdminConfigCommand extends Command {
 	public override registerApplicationCommands(registry: Command.Registry) {
@@ -14,6 +15,7 @@ export class AdminConfigCommand extends Command {
 				builder //
 					.setName(this.name)
 					.setDescription(this.description)
+					.setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
 					.addSubcommand((subcommand) =>
 						subcommand
 							.setName('view_app_info')
