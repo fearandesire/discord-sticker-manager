@@ -1,9 +1,13 @@
-import type { CommandMetrics, Guild, GuildConfig } from '@prisma/client';
-import type { Prisma } from '@prisma/client';
-import type { PrismaClient } from '@prisma/client';
-import type { AppInfo } from '@prisma/client';
+import type {
+	AppInfo,
+	CommandMetrics,
+	Guild,
+	GuildConfig,
+	Prisma,
+	PrismaClient,
+} from '@prisma/client';
 import { container } from '@sapphire/framework';
-import { Logger } from '../logger';
+import { Logger } from '../logger.js';
 
 /**
  * PrismaService class for handling database operations using Prisma ORM.

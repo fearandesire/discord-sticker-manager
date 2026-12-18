@@ -7,14 +7,20 @@ import {
 	EmbedBuilder,
 	InteractionContextType,
 	type Message,
+	MessageFlags,
 	type Sticker,
 } from 'discord.js';
-import { appDefaults, topggString } from '../lib/constants';
-import { AppInfoService } from '../lib/services/app-info-service';
-import { commandMetricService } from '../services/command-metric-service';
-import { StickerService } from '../services/sticker-service';
-import { CommandName } from '../types/db-interface';
-import { processImage } from '../utils/image-processor';
+import { appDefaults, topggString } from '../lib/constants.js';
+import { AppInfoService } from '../lib/services/app-info-service.js';
+import {
+	buildVoteNudgeComponents,
+	VOTE_NUDGE_MESSAGE,
+	voteNudgeThrottle,
+} from '../lib/vote-nudge.js';
+import { commandMetricService } from '../services/command-metric-service.js';
+import { StickerService } from '../services/sticker-service.js';
+import { CommandName } from '../types/db-interface.js';
+import { processImage } from '../utils/image-processor.js';
 
 @ApplyOptions<Command.Options>({
 	description: 'Add a new sticker',
@@ -61,7 +67,7 @@ export class AddStickerCommand extends Command {
 	public override async contextMenuRun(
 		interaction: Command.ContextMenuCommandInteraction,
 	) {
-		await interaction.deferReply({ ephemeral: true });
+		await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
 		const message = interaction.isMessageContextMenuCommand()
 			? interaction.targetMessage
@@ -144,9 +150,7 @@ export class AddStickerCommand extends Command {
 
 			const embed = await this.createSuccessEmbed(sticker.name);
 
-			return interaction.editReply({
-				embeds: [embed],
-			});
+			return this.sendSuccessReply(interaction, embed);
 		} catch (error) {
 			container.logger.debug('Error processing the sticker URL:', error);
 			return this.replyWithError(
@@ -196,9 +200,7 @@ export class AddStickerCommand extends Command {
 
 			const embed = await this.createSuccessEmbed(newSticker.name);
 
-			return interaction.editReply({
-				embeds: [embed],
-			});
+			return this.sendSuccessReply(interaction, embed);
 		} catch (error) {
 			container.logger.debug('Error adding existing sticker:', error);
 			return this.replyWithError(
@@ -250,9 +252,7 @@ export class AddStickerCommand extends Command {
 
 			const embed = await this.createSuccessEmbed(sticker.name);
 
-			return interaction.editReply({
-				embeds: [embed],
-			});
+			return this.sendSuccessReply(interaction, embed);
 		} catch (error) {
 			container.logger.debug('Error processing the attachment:', error);
 			if (error instanceof DiscordAPIError) {
@@ -319,17 +319,37 @@ export class AddStickerCommand extends Command {
 				`✅ Sticker \`${stickerName}\` added to the server!\n\n🛠️ Next steps:\n• Edit: /editsticker ${stickerName}\n• Delete: /deletesticker ${stickerName}\n\n${topggString}`,
 			)
 			.setFooter({ text: footer });
-		// .addFields({
-		// 	name: 'Support Us',
-		// 	value:
-		// 		'Please consider voting for the bot on [top.gg](https://top.gg) and check out `/about` to learn more!',
-		// });
+	}
+
+	/**
+	 * Edits the deferred reply with the success embed, then occasionally
+	 * follows up with a throttled, ephemeral vote nudge.
+	 * @param interaction The command interaction.
+	 * @param embed The success embed to send.
+	 */
+	private async sendSuccessReply(
+		interaction:
+			| Command.ContextMenuCommandInteraction
+			| Command.ChatInputCommandInteraction,
+		embed: EmbedBuilder,
+	) {
+		const reply = await interaction.editReply({ embeds: [embed] });
+
+		if (voteNudgeThrottle.shouldShowVoteNudge(interaction.user.id)) {
+			await interaction.followUp({
+				content: VOTE_NUDGE_MESSAGE,
+				components: buildVoteNudgeComponents(),
+				flags: MessageFlags.Ephemeral,
+			});
+		}
+
+		return reply;
 	}
 
 	public override async chatInputRun(
 		interaction: Command.ChatInputCommandInteraction,
 	) {
-		await interaction.deferReply({ ephemeral: true });
+		await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
 		const attachment = interaction.options.getAttachment('image');
 		const name = interaction.options.getString('name', true);

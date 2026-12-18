@@ -1,7 +1,7 @@
 import type { Prisma } from '@prisma/client';
 import { container } from '@sapphire/framework';
-import { prismaService } from '../lib/db/prisma-service';
-import type { CommandName } from '../types/db-interface';
+import { prismaService } from '../lib/db/prisma-service.js';
+import type { CommandName } from '../types/db-interface.js';
 
 export class CommandMetricService {
 	public async createCommandMetric(

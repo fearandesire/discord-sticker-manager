@@ -9,7 +9,9 @@
 		"outDir": "dist",
 		"tsBuildInfoFile": "dist/.tsbuildinfo",
 		"skipLibCheck": true,
-		"target": "ES2022"
+		"target": "ES2022",
+		"module": "NodeNext",
+		"moduleResolution": "NodeNext"
 	},
 	"include": ["src", "src/types/**/*.ts"],
 	"exclude": ["node_modules", "dist"]

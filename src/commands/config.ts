@@ -1,7 +1,7 @@
 import { ApplyOptions } from '@sapphire/decorators';
 import { Command } from '@sapphire/framework';
 import { ChannelType } from 'discord.js';
-import { prismaService } from '../lib/db/prisma-service';
+import { prismaService } from '../lib/db/prisma-service.js';
 
 @ApplyOptions<Command.Options>({
 	description: 'Configure guild settings',

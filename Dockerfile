@@ -1,5 +1,5 @@
 # Stage 1: Build
-FROM node:22-alpine AS builder
+FROM node:24-alpine AS builder
 
 # Install pnpm
 RUN npm install -g pnpm
@@ -24,7 +24,7 @@ COPY . .
 RUN pnpm run build
 
 # Stage 2: Production
-FROM node:22-alpine
+FROM node:24-alpine
 
 # Install pnpm
 RUN npm install -g pnpm

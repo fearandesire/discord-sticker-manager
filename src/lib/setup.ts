@@ -7,7 +7,7 @@ import {
 } from '@sapphire/framework';
 import '@sapphire/plugin-logger/register';
 import * as colorette from 'colorette';
-import { env } from './env.setup';
+import { env } from './env.setup.js';
 
 // Set default behavior to bulk overwrite
 ApplicationCommandRegistries.setDefaultBehaviorWhenNotIdentical(

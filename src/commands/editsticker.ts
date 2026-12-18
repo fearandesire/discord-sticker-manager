@@ -1,10 +1,10 @@
 import { ApplyOptions } from '@sapphire/decorators';
 import { Command } from '@sapphire/framework';
-import { EmbedBuilder, InteractionContextType } from 'discord.js';
-import { appDefaults, topggString } from '../lib/constants';
-import { commandMetricService } from '../services/command-metric-service';
-import { StickerService } from '../services/sticker-service';
-import { CommandName } from '../types/db-interface';
+import { EmbedBuilder, InteractionContextType, MessageFlags } from 'discord.js';
+import { appDefaults, topggString } from '../lib/constants.js';
+import { commandMetricService } from '../services/command-metric-service.js';
+import { StickerService } from '../services/sticker-service.js';
+import { CommandName } from '../types/db-interface.js';
 
 @ApplyOptions<Command.Options>({
 	description: 'Edit an existing sticker',
@@ -56,7 +56,7 @@ export class EditStickerCommand extends Command {
 		if (!interaction.guild) {
 			await interaction.reply({
 				content: 'This command can only be used in a server.',
-				ephemeral: true,
+				flags: MessageFlags.Ephemeral,
 			});
 			return;
 		}
@@ -70,7 +70,7 @@ export class EditStickerCommand extends Command {
 			await interaction.reply({
 				content:
 					'You must provide at least one of: new name, new description, or new tag.',
-				ephemeral: true,
+				flags: MessageFlags.Ephemeral,
 			});
 			return;
 		}
@@ -108,12 +108,12 @@ export class EditStickerCommand extends Command {
 
 			await interaction.reply({
 				embeds: [embed],
-				ephemeral: true,
+				flags: MessageFlags.Ephemeral,
 			});
 		} catch (error) {
 			await interaction.reply({
 				content: `Failed to edit sticker: \`${(error as Error).message}\``,
-				ephemeral: true,
+				flags: MessageFlags.Ephemeral,
 			});
 		}
 	}

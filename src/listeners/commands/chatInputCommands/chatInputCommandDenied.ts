@@ -3,6 +3,7 @@ import type {
 	Events,
 } from '@sapphire/framework';
 import { Listener, type UserError } from '@sapphire/framework';
+import { MessageFlags } from 'discord.js';
 
 export class UserEvent extends Listener<typeof Events.ChatInputCommandDenied> {
 	public override async run(
@@ -23,7 +24,7 @@ export class UserEvent extends Listener<typeof Events.ChatInputCommandDenied> {
 		return interaction.reply({
 			content,
 			allowedMentions: { users: [interaction.user.id], roles: [] },
-			ephemeral: true,
+			flags: MessageFlags.Ephemeral,
 		});
 	}
 }

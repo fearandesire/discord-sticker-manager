@@ -22,21 +22,21 @@ pnpm test             # offline interaction/intent regression tests (after build
 
 - **pnpm only** (version pinned in `package.json#packageManager`). `.npmrc` hoists deps, so npm/yarn lockfiles are wrong.
 - **Run `pnpm prisma:gen` after install and after any `prisma/schema.prisma` edit.** Without it `tsc` fails with ~20 missing `@prisma/client` type errors that look like real bugs.
-- **Set `PUPPETEER_SKIP_DOWNLOAD=1` before `pnpm install`** in sandboxes. A dev dependency (`@mermaid-js/mermaid-cli`) tries to download Chromium and fails the install when the network blocks it.
+- **The project is ESM (`"type": "module"`).** `@sapphire/framework` 6.x ships ESM-only and requires Node.js 24+. Relative imports need an explicit `.js` extension (TypeScript's `NodeNext` module resolution).
 - Cloud sessions get all of this from `.claude/hooks/session-start.sh`.
 
 ## Layout
 
 Sapphire loads pieces by folder (`.sapphirerc.yml`), so placement is behaviour:
 
-| Folder | Holds |
-| --- | --- |
-| `src/commands/` | Slash and context-menu commands, one class per file |
-| `src/listeners/` | Discord and Sapphire event listeners |
-| `src/preconditions/` | Permission gates referenced by name in `@ApplyOptions({ preconditions })` |
-| `src/services/`, `src/lib/services/` | Business logic and DB access; commands call these |
-| `src/lib/` | Client bootstrap (`custom-client.ts`), env parsing, Prisma factory, constants |
-| `prisma/` | Schema and migrations |
+| Folder                               | Holds                                                                         |
+| ------------------------------------ | ----------------------------------------------------------------------------- |
+| `src/commands/`                      | Slash and context-menu commands, one class per file                           |
+| `src/listeners/`                     | Discord and Sapphire event listeners                                          |
+| `src/preconditions/`                 | Permission gates referenced by name in `@ApplyOptions({ preconditions })`     |
+| `src/services/`, `src/lib/services/` | Business logic and DB access; commands call these                             |
+| `src/lib/`                           | Client bootstrap (`custom-client.ts`), env parsing, Prisma factory, constants |
+| `prisma/`                            | Schema and migrations                                                         |
 
 ## Conventions
 

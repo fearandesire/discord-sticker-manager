@@ -1,4 +1,4 @@
-import { CustomClient } from './lib/custom-client';
+import { CustomClient } from './lib/custom-client.js';
 
 const client = new CustomClient();
 

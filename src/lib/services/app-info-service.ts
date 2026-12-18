@@ -1,6 +1,5 @@
-import type { AppInfo } from '@prisma/client';
-import type { Prisma } from '@prisma/client';
-import { prismaService } from '../db/prisma-service';
+import type { AppInfo, Prisma } from '@prisma/client';
+import { prismaService } from '../db/prisma-service.js';
 
 export const AppInfoService = {
 	async getAppInfo(): Promise<AppInfo> {

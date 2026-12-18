@@ -1,8 +1,4 @@
-import { join } from 'node:path';
 import type { ColorResolvable } from 'discord.js';
-
-export const rootDir = join(__dirname, '..', '..');
-export const srcDir = join(rootDir, 'src');
 
 const createColorMap = <T extends Record<string, string>>(
 	colors: T,

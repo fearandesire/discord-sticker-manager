@@ -64,4 +64,5 @@ class InternalLogger {
 }
 
 const Logger = new InternalLogger();
+
 export { Logger };

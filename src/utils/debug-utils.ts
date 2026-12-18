@@ -1,4 +1,4 @@
-import { env } from '../lib/setup';
+import { env } from '../lib/setup.js';
 
 export function logDebug(message: string, ...args: unknown[]): void {
 	if (env.NODE_ENV === 'development') {

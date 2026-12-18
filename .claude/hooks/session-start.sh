@@ -9,14 +9,8 @@ fi
 
 cd "${CLAUDE_PROJECT_DIR:-$(dirname "$0")/../..}"
 
-# mermaid-cli (dev dep) pulls puppeteer, whose Chromium download is blocked in sandboxes.
-export PUPPETEER_SKIP_DOWNLOAD=1
-if [ -n "${CLAUDE_ENV_FILE:-}" ]; then
-  echo 'export PUPPETEER_SKIP_DOWNLOAD=1' >> "$CLAUDE_ENV_FILE"
-fi
-
 if ! command -v pnpm >/dev/null 2>&1; then
-  corepack enable pnpm 2>/dev/null || npm install -g pnpm@9.11.0
+  corepack enable pnpm 2>/dev/null || npm install -g pnpm@10.34.10
 fi
 
 pnpm install

@@ -1,9 +1,9 @@
 import { ApplyOptions } from '@sapphire/decorators';
 import { Command } from '@sapphire/framework';
-import { InteractionContextType } from 'discord.js';
-import { commandMetricService } from '../services/command-metric-service';
-import { StickerService } from '../services/sticker-service';
-import { CommandName } from '../types/db-interface';
+import { InteractionContextType, MessageFlags } from 'discord.js';
+import { commandMetricService } from '../services/command-metric-service.js';
+import { StickerService } from '../services/sticker-service.js';
+import { CommandName } from '../types/db-interface.js';
 
 @ApplyOptions<Command.Options>({
 	description: 'Delete a sticker',
@@ -40,7 +40,7 @@ export class DeleteStickerCommand extends Command {
 		if (!guild) {
 			return interaction.reply({
 				content: 'This command can only be used in a server.',
-				ephemeral: true,
+				flags: MessageFlags.Ephemeral,
 			});
 		}
 
@@ -58,12 +58,12 @@ export class DeleteStickerCommand extends Command {
 
 			return interaction.reply({
 				content: `Sticker "${stickerName}" has been deleted.`,
-				ephemeral: true,
+				flags: MessageFlags.Ephemeral,
 			});
 		} catch (error) {
 			return interaction.reply({
 				content: `Failed to delete sticker: ${(error as Error).message}`,
-				ephemeral: true,
+				flags: MessageFlags.Ephemeral,
 			});
 		}
 	}
